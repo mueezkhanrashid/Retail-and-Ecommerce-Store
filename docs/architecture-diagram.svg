@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="760" viewBox="0 0 1000 760" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e1a"/>
+      <stop offset="100%" stop-color="#141228"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .card{fill:rgba(255,255,255,0.06);stroke:rgba(255,255,255,0.12);stroke-width:1.5;rx:16;}
+      .title{fill:#F9FAFB;font-weight:700;}
+      .sub{fill:#A1A1AA;font-size:12px;}
+      .lbl{fill:#F9FAFB;font-size:13px;font-weight:600;}
+      .pill{fill:rgba(139,92,246,0.18);stroke:rgba(139,92,246,0.4);}
+      .arrow{stroke:url(#accent);stroke-width:2.5;fill:none;marker-end:url(#ah);}
+    </style>
+    <marker id="ah" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#06b6d4"/>
+    </marker>
+  </defs>
+
+  <rect width="1000" height="760" fill="url(#bg)"/>
+  <circle cx="120" cy="80" r="160" fill="#8b5cf6" opacity="0.12"/>
+  <circle cx="900" cy="680" r="180" fill="#06b6d4" opacity="0.1"/>
+
+  <!-- Header -->
+  <text x="500" y="44" text-anchor="middle" class="title" font-size="26">OmniRetail ERP — System Architecture</text>
+  <text x="500" y="68" text-anchor="middle" class="sub" font-size="13">Storefront · POS · Admin/ERP — one shared database, real-time sync</text>
+
+  <!-- Client surfaces -->
+  <rect x="60" y="100" width="880" height="130" rx="18" class="card"/>
+  <text x="80" y="126" class="sub">CLIENT (Browser) — Glassmorphism UI · SWR polling · Dark/Light theme</text>
+
+  <rect x="90" y="140" width="250" height="72" rx="14" class="card"/>
+  <text x="215" y="170" text-anchor="middle" class="lbl">🛒 STOREFRONT</text>
+  <text x="215" y="192" text-anchor="middle" class="sub">/shop · /cart · /checkout · /account</text>
+
+  <rect x="375" y="140" width="250" height="72" rx="14" class="card"/>
+  <text x="500" y="170" text-anchor="middle" class="lbl">💳 POS TERMINAL</text>
+  <text x="500" y="192" text-anchor="middle" class="sub">/admin/pos · barcode · multi-pay</text>
+
+  <rect x="660" y="140" width="250" height="72" rx="14" class="card"/>
+  <text x="785" y="170" text-anchor="middle" class="lbl">📊 ADMIN / ERP</text>
+  <text x="785" y="192" text-anchor="middle" class="sub">dashboard · finance · CRM · AI</text>
+
+  <!-- Arrows to API -->
+  <path class="arrow" d="M215,212 L215,250 L490,250 L490,288"/>
+  <path class="arrow" d="M500,212 L500,288"/>
+  <path class="arrow" d="M785,212 L785,250 L510,250 L510,288"/>
+
+  <!-- API -->
+  <rect x="160" y="290" width="680" height="66" rx="16" class="card"/>
+  <text x="500" y="318" text-anchor="middle" class="lbl">⚙️ NEXT.JS API ROUTES  (/api/*)</text>
+  <text x="500" y="340" text-anchor="middle" class="sub">Zod validation · RBAC guard (requireAuth) · JSON envelope</text>
+
+  <path class="arrow" d="M500,356 L500,400"/>
+
+  <!-- Service layer -->
+  <rect x="160" y="402" width="680" height="66" rx="16" class="card"/>
+  <text x="500" y="430" text-anchor="middle" class="lbl">🧠 SERVICE LAYER  (business logic)</text>
+  <text x="500" y="452" text-anchor="middle" class="sub">dashboard · inventory · pos · analytics · ai · whatsapp</text>
+
+  <path class="arrow" d="M500,468 L500,512"/>
+
+  <!-- Database -->
+  <rect x="160" y="514" width="680" height="80" rx="16" fill="rgba(6,182,212,0.1)" stroke="rgba(6,182,212,0.35)" stroke-width="1.5"/>
+  <text x="500" y="544" text-anchor="middle" class="lbl">🗄️ SQLite  +  Prisma ORM</text>
+  <text x="500" y="566" text-anchor="middle" class="sub">Users/Roles/Permissions · Products/Stock · Orders/POS · Customers/Suppliers</text>
+  <text x="500" y="582" text-anchor="middle" class="sub">Invoices/Accounts/Journal · Notifications · Audit · Settings (50+ entities)</text>
+
+  <!-- Integrations -->
+  <path class="arrow" d="M280,594 L210,634"/>
+  <path class="arrow" d="M500,594 L500,634"/>
+  <path class="arrow" d="M720,594 L790,634"/>
+
+  <rect x="90" y="636" width="240" height="68" rx="14" class="pill"/>
+  <text x="210" y="666" text-anchor="middle" class="lbl">🤖 OpenRouter AI</text>
+  <text x="210" y="686" text-anchor="middle" class="sub">free models · offline fallback</text>
+
+  <rect x="380" y="636" width="240" height="68" rx="14" class="pill"/>
+  <text x="500" y="666" text-anchor="middle" class="lbl">💬 UltraMsg WhatsApp</text>
+  <text x="500" y="686" text-anchor="middle" class="sub">templates · order updates</text>
+
+  <rect x="670" y="636" width="240" height="68" rx="14" class="pill"/>
+  <text x="790" y="666" text-anchor="middle" class="lbl">📁 Local Storage</text>
+  <text x="790" y="686" text-anchor="middle" class="sub">/public/uploads</text>
+
+  <text x="500" y="736" text-anchor="middle" class="sub">8-role RBAC · Money as integer paisa · Real-time inventory via deductStock()</text>
+</svg>

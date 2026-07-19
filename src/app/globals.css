@@ -1,0 +1,929 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* ============================================================
+     DARK THEME (signature / default) — almost-black navy + emerald
+     Palette: bg #020617 · card #0F172A · elevated #1E293B ·
+              border #334155 · primary emerald #10B981 · accent cyan #22D3EE
+     ============================================================ */
+  :root,
+  .dark {
+    /* Neutral slate dark — premium, no teal. Used for toasts/overlays. */
+    --background: 222 47% 8%;           /* #0b1220 slate */
+    --foreground: 210 40% 98%;          /* #F8FAFC */
+
+    --card: 222 40% 12%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 33% 16%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 243 75% 59%;             /* #4F46E5 indigo */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 243 75% 59%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 222 33% 16%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 243 75% 59%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 222 47% 8%;
+    --info: 213 94% 68%;
+
+    --border: 215 25% 22%;
+    --input: 215 25% 22%;
+    --ring: 243 75% 59%;
+    --radius: 0.6rem;
+
+    --glass-1-bg: 222 40% 14% / 0.6;
+    --glass-2-bg: 222 33% 18% / 0.42;
+    --glass-3-bg: 222 33% 20% / 0.3;
+    --glass-border: 51 65 85 / 0.4;
+
+    color-scheme: dark;
+  }
+
+  /* ============================================================
+     LIGHT THEME — soft gray bg, white cards, navy sidebar, emerald brand
+     Palette: bg #F8FAFC · card #FFFFFF · border #E2E8F0 ·
+              primary emerald #059669 · accent teal #14B8A6
+     ============================================================ */
+  .light {
+    /* ============================================================
+       PREMIUM LIGHT (admin default) — neutral slate + indigo accent.
+       Clean, professional, sellable SaaS aesthetic. No teal/green.
+       Palette: bg #F7F8FA · card #FFFFFF · border #ECEEF2 ·
+                ink #0F172A · muted #64748B · primary indigo #4F46E5
+       ============================================================ */
+    --background: 220 20% 97%;          /* #F6F7F9 */
+    --foreground: 222 47% 11%;          /* #0F172A ink */
+
+    --card: 0 0% 100%;                  /* #FFFFFF */
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 243 75% 59%;             /* #4F46E5 indigo */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 243 75% 59%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 220 20% 95%;               /* #F1F3F6 */
+    --muted-foreground: 215 16% 47%;    /* #64748B */
+    --accent: 243 75% 59%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 51%;           /* #DC2626 */
+    --destructive-foreground: 0 0% 100%;
+    --success: 142 71% 40%;             /* #16A34A */
+    --success-foreground: 0 0% 100%;
+    --warning: 32 95% 44%;              /* #D97706 */
+    --warning-foreground: 0 0% 100%;
+    --info: 243 75% 59%;
+
+    --border: 220 16% 92%;              /* #E8EAEF hairline */
+    --input: 220 16% 92%;
+    --ring: 243 75% 59%;
+
+    --glass-1-bg: 0 0% 100% / 1;
+    --glass-2-bg: 0 0% 100% / 1;
+    --glass-3-bg: 0 0% 100% / 1;
+    --glass-border: 232 234 239 / 1;   /* #E8EAEF */
+
+    color-scheme: light;
+  }
+
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  /* Smooth, buttery scrolling site-wide (anchor jumps + programmatic scrolls) */
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem; /* keep sticky navbar from covering anchor targets */
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+  /* Any element with an id gets breathing room when scrolled to */
+  [id] { scroll-margin-top: 5rem; }
+
+  /* ------------------------------------------------------------------
+     Kill horizontal scrolling site-wide. Decorative blurred `.blob`
+     elements are positioned with negative offsets (e.g. left:-10%) and
+     would otherwise widen the document, adding a stray bottom scrollbar
+     that lets the whole page slide left/right. Clip it at the root.
+     ------------------------------------------------------------------ */
+  html, body {
+    overflow-x: hidden;
+    overflow-x: clip; /* progressive: no extra scroll container, still clips */
+    max-width: 100%;
+  }
+  /* Prevent any dark/green flash before the theme class hydrates — the app is
+     a premium light experience by default. */
+  html { background-color: #f6f7f9; color-scheme: light; }
+
+  body {
+    background-color: hsl(var(--background));
+    position: relative;
+    color: hsl(var(--foreground));
+    font-family: var(--font-inter), Inter, system-ui, sans-serif; /* body → Inter */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    letter-spacing: -0.011em;
+    min-height: 100vh;
+  }
+
+  /* Professional typographic scale: Manrope headings, tighter tracking */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-manrope), var(--font-inter), system-ui, sans-serif;
+    letter-spacing: -0.022em;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+
+  /* Unified, accessible focus ring across the whole app */
+  :focus-visible {
+    outline: 2px solid hsl(var(--primary) / 0.7);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection { background: hsl(var(--primary) / 0.28); color: hsl(var(--foreground)); }
+
+  /* Accessibility: skip-to-content link — hidden until it receives keyboard focus. */
+  .skip-link {
+    position: fixed;
+    left: 12px;
+    top: -60px;
+    z-index: 100;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px -8px rgba(2, 6, 23, 0.6);
+    transition: top 0.18s ease;
+  }
+  .skip-link:focus {
+    top: 12px;
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  /* Deep gradient base + decorative blurred blobs + subtle grid texture */
+  .app-bg {
+    position: relative;
+    background:
+      radial-gradient(1200px 820px at 10% -12%, hsl(160 84% 24% / 0.4), transparent 58%),
+      radial-gradient(1050px 720px at 102% -4%, hsl(188 86% 30% / 0.32), transparent 54%),
+      radial-gradient(950px 720px at 50% 122%, hsl(160 70% 20% / 0.34), transparent 60%),
+      hsl(var(--background));
+  }
+  .app-bg::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(hsl(0 0% 100% / 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(0 0% 100% / 0.025) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: radial-gradient(900px 700px at 50% 30%, #000 0%, transparent 75%);
+    -webkit-mask-image: radial-gradient(900px 700px at 50% 30%, #000 0%, transparent 75%);
+  }
+  .light .app-bg::before { display: none; }  /* clean, no grid texture on light */
+  .light .app-bg {
+    background: hsl(var(--background));       /* flat premium neutral */
+  }
+}
+
+@layer components {
+  /* ============================================================
+     GLASS LEVEL UTILITIES — the 3 strict glass styles
+     ============================================================ */
+  .glass-1 {
+    background-color: hsl(var(--glass-1-bg));
+    backdrop-filter: blur(10px) saturate(140%);
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+    border: 1px solid rgb(var(--glass-border));
+    box-shadow: var(--tw-shadow, 0 4px 16px -4px rgba(2, 6, 23, 0.35));
+  }
+  .glass-2 {
+    background-color: hsl(var(--glass-2-bg));
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    border: 1px solid rgb(var(--glass-border));
+    box-shadow: 0 8px 32px -8px rgba(2, 6, 23, 0.45);
+  }
+  .glass-3 {
+    background-color: hsl(var(--glass-3-bg));
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid rgb(var(--glass-border));
+    box-shadow: 0 16px 48px -12px rgba(2, 6, 23, 0.6);
+  }
+
+  /* Subtle top highlight + inner sheen for premium glass depth */
+  .glass-1, .glass-2, .glass-3 {
+    position: relative;
+  }
+  .glass-2::before, .glass-3::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(180deg, hsl(0 0% 100% / 0.18), hsl(0 0% 100% / 0) 40%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.7;
+  }
+
+  .glass-hover {
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+    will-change: transform;
+  }
+  .glass-hover:hover {
+    transform: translateY(-5px) scale(1.005);
+    box-shadow: 0 22px 56px -16px rgba(2, 6, 23, 0.7), 0 0 32px -10px hsl(var(--primary) / 0.5);
+    border-color: hsl(var(--primary) / 0.45);
+  }
+
+  /* Animated gradient text */
+  .text-gradient {
+    background: linear-gradient(120deg, hsl(var(--primary)), hsl(var(--secondary)), hsl(var(--primary)));
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradient-pan 6s linear infinite;
+  }
+
+  /* Gradient ring/border for hero accents */
+  .gradient-ring {
+    position: relative;
+    background-clip: padding-box;
+  }
+  .gradient-ring::after {
+    content: "";
+    position: absolute; inset: -1px; z-index: -1; border-radius: inherit;
+    background: linear-gradient(135deg, hsl(var(--primary) / 0.6), hsl(var(--secondary) / 0.4), transparent);
+  }
+
+  /* Glow pulse for live/active indicators */
+  .glow-dot {
+    box-shadow: 0 0 0 0 hsl(var(--primary) / 0.6);
+    animation: glow-pulse 2.2s infinite;
+  }
+
+  /* Shimmer skeleton */
+  .shimmer {
+    background: linear-gradient(100deg, hsl(var(--muted) / 0.4) 30%, hsl(var(--foreground) / 0.08) 50%, hsl(var(--muted) / 0.4) 70%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+  }
+
+  /* Admin sidebar — solid navy on BOTH themes (per brand spec):
+     light #0F172A, dark #020617. Text tokens are remapped to light values so
+     everything inside stays readable against the dark navy. */
+  .sidebar-surface {
+    background: #0f172a;
+    border-color: rgba(51, 65, 85, 0.6);   /* #334155 */
+    --foreground: 210 40% 98%;              /* #F8FAFC */
+    --muted-foreground: 215 20% 65%;        /* #94A3B8 */
+    --border: 215 25% 27%;                  /* #334155 */
+    color: hsl(var(--foreground));
+  }
+  .dark .sidebar-surface { background: #020617; }
+
+  .blob {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(64px);
+    opacity: 0.45;
+    pointer-events: none;
+    z-index: 0;
+    contain: layout paint style;   /* isolate for cheaper compositing */
+    animation: blob-drift 22s ease-in-out infinite;
+  }
+
+  /* Readability rule: inputs keep solid text background area, no blur behind glyphs */
+  .glass-input-surface {
+    background-color: hsl(var(--input));
+    border: 1px solid hsl(var(--border));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  /* ============================================================
+     PREMIUM UTILITIES (professional polish)
+     ============================================================ */
+
+  /* Kicker / eyebrow label above section headings */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: hsl(var(--primary));
+  }
+
+  /* Hairline divider that fades at the edges */
+  .rule-fade {
+    height: 1px;
+    border: 0;
+    background: linear-gradient(90deg, transparent, hsl(var(--border)), transparent);
+  }
+
+  /* Soft primary chip / pill */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 9999px;
+    padding: 0.28rem 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    background: hsl(var(--primary) / 0.12);
+    color: hsl(var(--primary));
+    border: 1px solid hsl(var(--primary) / 0.22);
+  }
+
+  /* Primary gradient button surface (with sheen sweep on hover) */
+  .btn-gradient {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(173 80% 36%));
+    color: hsl(var(--primary-foreground));
+    box-shadow: 0 8px 24px -10px hsl(var(--primary) / 0.7), inset 0 1px 0 hsl(0 0% 100% / 0.2);
+    transition: transform 0.2s cubic-bezier(0.22,1,0.36,1), box-shadow 0.2s ease;
+  }
+  .btn-gradient:hover { transform: translateY(-1.5px); box-shadow: 0 14px 32px -10px hsl(var(--primary) / 0.85), inset 0 1px 0 hsl(0 0% 100% / 0.25); }
+  .btn-gradient::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(120deg, transparent 30%, hsl(0 0% 100% / 0.28) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.7s ease;
+  }
+  .btn-gradient:hover::after { transform: translateX(120%); }
+
+  /* Card lift used across storefront/admin for a cohesive feel */
+  .card-lift {
+    transition: transform 0.32s cubic-bezier(0.22,1,0.36,1), box-shadow 0.32s ease, border-color 0.32s ease;
+  }
+  .card-lift:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 26px 60px -22px rgba(2,6,23,0.75), 0 0 0 1px hsl(var(--primary) / 0.18);
+    border-color: hsl(var(--primary) / 0.35);
+  }
+
+  /* Underline-on-hover link (grows from left) */
+  .link-underline {
+    position: relative;
+  }
+  .link-underline::after {
+    content: "";
+    position: absolute; left: 0; bottom: -2px; height: 1.5px; width: 100%;
+    background: hsl(var(--primary));
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.28s cubic-bezier(0.22,1,0.36,1);
+  }
+  .link-underline:hover::after { transform: scaleX(1); }
+
+  /* Marquee track (trust bar) */
+  .marquee { display: flex; width: max-content; animation: marquee 30s linear infinite; }
+  .marquee-mask {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  /* ---- Refined UI polish (phase 24) ---- */
+
+  /* Soft glass skeleton block */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background: hsl(var(--muted) / 0.35);
+    border-radius: 0.75rem;
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, hsl(0 0% 100% / 0.08), transparent);
+    animation: shimmer-x 1.5s infinite;
+  }
+
+  /* Section heading kicker used on both storefront and admin */
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: hsl(var(--primary));
+  }
+
+  /* Subtle interactive tile hover (admin quick actions, category tiles) */
+  .tile-hover {
+    transition: transform .25s cubic-bezier(.22,1,.36,1), background-color .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .tile-hover:hover {
+    transform: translateY(-3px);
+    border-color: hsl(var(--primary) / 0.4);
+    box-shadow: 0 14px 40px -18px hsl(var(--primary) / 0.5);
+  }
+
+  /* Icon button ring on focus/hover for clarity */
+  .icon-btn {
+    display: inline-grid;
+    place-items: center;
+    border-radius: 0.75rem;
+    transition: background-color .2s ease, color .2s ease, transform .15s ease;
+  }
+  .icon-btn:hover { background-color: hsl(0 0% 100% / 0.08); }
+  .icon-btn:active { transform: scale(0.94); }
+
+  /* Sticky mobile action bar (product page) */
+  .mobile-action-bar {
+    box-shadow: 0 -8px 30px -12px rgba(2,6,23,0.6);
+  }
+
+  /* ============================================================
+     PREMIUM POLISH v1.4 — refined depth, brand badges, hero
+     ============================================================ */
+
+  /* Elevated circular brand/logo badge (sits on banners) */
+  .brand-badge {
+    display: grid;
+    place-items: center;
+    background: #fff;
+    color: hsl(230 30% 12%);
+    border-radius: 9999px;
+    box-shadow:
+      0 8px 22px -8px rgba(2, 6, 23, 0.75),
+      0 0 0 4px hsl(var(--background) / 0.85),
+      inset 0 1px 0 hsl(0 0% 100% / 0.9);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  }
+  .group:hover .brand-badge {
+    transform: translateY(-2px) scale(1.06);
+    box-shadow:
+      0 14px 30px -10px rgba(2, 6, 23, 0.85),
+      0 0 0 4px hsl(var(--background) / 0.85),
+      0 0 22px -6px hsl(var(--primary) / 0.6),
+      inset 0 1px 0 hsl(0 0% 100% / 0.9);
+  }
+
+  /* Small pill for stats/metadata (icon + value) */
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border-radius: 9999px;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: hsl(var(--foreground) / 0.06);
+    border: 1px solid hsl(var(--border));
+    color: hsl(var(--foreground) / 0.85);
+  }
+
+  /* Frosted price tag used in the hero caption */
+  .price-tag {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 0.7rem;
+    padding: 0.3rem 0.7rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #fff;
+    background: hsl(0 0% 0% / 0.35);
+    border: 1px solid hsl(0 0% 100% / 0.16);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.14);
+  }
+
+  /* Hero mini feature row items (fills left column, adds credibility) */
+  .hero-feature {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 0.85rem;
+    padding: 0.6rem 0.75rem;
+    background: hsl(var(--foreground) / 0.035);
+    border: 1px solid hsl(var(--border));
+    transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+  }
+  .hero-feature:hover {
+    transform: translateY(-2px);
+    border-color: hsl(var(--primary) / 0.4);
+    background: hsl(var(--primary) / 0.06);
+  }
+  .hero-feature__icon {
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    flex-shrink: 0;
+    border-radius: 0.6rem;
+    color: hsl(var(--primary));
+    background: linear-gradient(135deg, hsl(var(--primary) / 0.2), hsl(var(--secondary) / 0.12));
+    box-shadow: inset 0 0 0 1px hsl(var(--primary) / 0.22);
+  }
+
+  /* Fine grain/noise overlay for premium texture (very subtle) */
+  .noise-overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.5;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+    border-radius: inherit;
+  }
+
+  /* Divider dot separator */
+  .dot-sep::before { content: "·"; margin: 0 0.4rem; opacity: 0.6; }
+}
+
+@keyframes shimmer-x { 100% { transform: translateX(100%); } }
+
+/* Hero carousel auto-rotate progress bar */
+@keyframes hero-progress-fill { from { width: 0%; } to { width: 100%; } }
+.hero-progress { width: 0%; animation: hero-progress-fill linear forwards; }
+
+/* ============================================================
+   PERFORMANCE / RESPONSIVE: reduce blur on small screens
+   ============================================================ */
+@media (max-width: 640px) {
+  .glass-1 { backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
+  .glass-2 { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .glass-3 { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  /* PERF: animated, heavily-blurred blobs are the #1 GPU-jank source on phones.
+     Kill the animation + soften the blur on small screens — same look, no lag. */
+  .blob { animation: none; filter: blur(40px); opacity: 0.3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ============================================================
+   KEYFRAMES & MOTION
+   ============================================================ */
+@keyframes gradient-pan { 0% { background-position: 0% center; } 100% { background-position: 200% center; } }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@keyframes glow-pulse {
+  0% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0.55); }
+  70% { box-shadow: 0 0 0 8px hsl(var(--primary) / 0); }
+  100% { box-shadow: 0 0 0 0 hsl(var(--primary) / 0); }
+}
+@keyframes blob-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(28px, -34px) scale(1.07); }
+  66% { transform: translate(-22px, 22px) scale(0.95); }
+}
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Entrance helpers (staggered) */
+.rise-in { animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.scale-in { animation: scale-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stagger > * { animation: rise-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stagger > *:nth-child(1) { animation-delay: 0.04s; }
+.stagger > *:nth-child(2) { animation-delay: 0.10s; }
+.stagger > *:nth-child(3) { animation-delay: 0.16s; }
+.stagger > *:nth-child(4) { animation-delay: 0.22s; }
+.stagger > *:nth-child(5) { animation-delay: 0.28s; }
+.stagger > *:nth-child(6) { animation-delay: 0.34s; }
+.stagger > *:nth-child(7) { animation-delay: 0.40s; }
+.stagger > *:nth-child(8) { animation-delay: 0.46s; }
+
+/* Press feedback for tappable elements */
+.press { transition: transform 0.12s ease; }
+.press:active { transform: scale(0.97); }
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--primary) / 0.3);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: hsl(var(--primary) / 0.5); background-clip: padding-box; }
+
+
+/* ============================================================================
+   STOREFRONT — MONOCHROME EDITORIAL DESIGN SYSTEM  (scoped to .storefront)
+   Clean, minimal, professional. Black/white/grey only, no accent color.
+   Sharp & structured. Typography-led with generous whitespace.
+   Self-contained: independent of the app dark/light theme.
+   ============================================================================ */
+.storefront {
+  --ink:      #0f1120;   /* primary text / dark surfaces */
+  --ink-2:    #383b4d;   /* strong body */
+  --muted:    #6b6e80;   /* secondary text */
+  --faint:    #9a9db0;   /* meta / disabled */
+  --line:     #ececf1;   /* hairline borders */
+  --line-2:   #dcdde6;   /* stronger borders */
+  --panel:    #fafafa;   /* product image panel (matches baked image bg) */
+  --panel-2:  #f4f4f7;   /* alt panel */
+  --bg:       #ffffff;   /* page background */
+  --accent:   #4f46e5;   /* indigo — unified brand accent */
+  --accent-2: #6366f1;   /* lighter indigo */
+  --accent-3: #eef0fe;   /* indigo tint (chips/hover) */
+  --radius:   8px;
+  --radius-lg: 14px;
+
+  background: var(--bg);
+  color: var(--ink-2);
+  font-family: var(--font-inter, "Inter", system-ui, -apple-system, sans-serif);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  min-height: 100vh;
+}
+.storefront h1, .storefront h2, .storefront h3, .storefront h4, .storefront h5 {
+  color: var(--ink);
+  font-family: var(--font-manrope, var(--font-inter, "Inter"), sans-serif);
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+.storefront a { color: inherit; text-decoration: none; }
+
+/* Layout */
+.storefront .st-container { width: 100%; max-width: 1200px; margin: 0 auto; padding-left: 1.25rem; padding-right: 1.25rem; }
+@media (min-width: 768px) { .storefront .st-container { padding-left: 2rem; padding-right: 2rem; } }
+
+/* Section heading — editorial: small uppercase kicker + large title */
+.storefront .st-kicker { font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.storefront .st-title { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
+@media (min-width: 768px) { .storefront .st-title { font-size: 1.9rem; } }
+
+/* Buttons — refined with a premium press micro-interaction */
+.storefront .st-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  height: 46px; padding: 0 1.6rem; border-radius: var(--radius);
+  font-size: .875rem; font-weight: 500; letter-spacing: .01em;
+  transition: background .2s cubic-bezier(.4,0,.2,1), color .2s ease, border-color .2s ease,
+              box-shadow .2s ease, transform .12s cubic-bezier(.4,0,.2,1), opacity .2s ease;
+  cursor: pointer; white-space: nowrap; border: 1px solid transparent;
+}
+.storefront .st-btn:active { transform: scale(.975); }
+.storefront .st-btn-primary { background: var(--ink); color: #fff; }
+.storefront .st-btn-primary:hover { background: #1c1f33; box-shadow: 0 8px 22px -10px rgba(15,17,32,.5); transform: translateY(-1px); }
+.storefront .st-btn-primary:active { transform: translateY(0) scale(.98); }
+.storefront .st-btn-accent { background: var(--accent); color: #fff; }
+.storefront .st-btn-accent:hover { background: #4338ca; box-shadow: 0 10px 26px -10px rgba(79,70,229,.55); transform: translateY(-1px); }
+.storefront .st-btn-outline { background: transparent; color: var(--ink); border-color: var(--line-2); }
+.storefront .st-btn-outline:hover { border-color: var(--ink); background: var(--panel); }
+.storefront .st-btn-ghost { background: transparent; color: var(--ink); }
+.storefront .st-btn-ghost:hover { background: var(--panel); }
+.storefront .st-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.storefront .st-btn-sm { height: 38px; padding: 0 1rem; font-size: .8rem; }
+
+/* Accent utilities (unified indigo brand) */
+.storefront .st-accent { color: var(--accent); }
+.storefront .st-accent-bg { background: var(--accent); color: #fff; }
+.storefront .st-accent-tint { background: var(--accent-3); color: var(--accent); }
+
+/* Inputs */
+.storefront .st-input {
+  height: 46px; width: 100%; border: 1px solid var(--line-2); border-radius: var(--radius);
+  background: #fff; padding: 0 .95rem; font-size: .875rem; color: var(--ink); outline: none;
+  transition: border-color .18s ease;
+}
+.storefront .st-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(79,70,229,.12); }
+.storefront .st-input::placeholder { color: var(--faint); }
+.storefront label { color: var(--ink-2); font-size: .8rem; font-weight: 500; }
+
+/* Card (structured, hairline) with a smooth lift */
+.storefront .st-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); transition: box-shadow .3s cubic-bezier(.4,0,.2,1), transform .3s cubic-bezier(.4,0,.2,1), border-color .3s ease; }
+.storefront .st-card-hover:hover { box-shadow: 0 18px 46px -22px rgba(15,17,32,.24); transform: translateY(-3px); border-color: var(--line-2); }
+
+/* Text utilities */
+.storefront .st-ink { color: var(--ink); }
+.storefront .st-body { color: var(--ink-2); }
+.storefront .st-muted { color: var(--muted); }
+.storefront .st-faint { color: var(--faint); }
+
+/* Animated underline link (editorial) */
+.storefront .st-link { position: relative; color: var(--ink); }
+.storefront .st-link::after { content: ""; position: absolute; left: 0; bottom: -2px; height: 1px; width: 0; background: currentColor; transition: width .25s ease; }
+.storefront .st-link:hover::after { width: 100%; }
+
+/* Product image panel */
+.storefront .st-panel { background: var(--panel); }
+.storefront .st-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Hairline divider */
+.storefront .st-rule { height: 1px; background: var(--line); border: 0; }
+
+/* Dot nav */
+.storefront .st-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--line-2); transition: all .3s cubic-bezier(.4,0,.2,1); cursor: pointer; }
+.storefront .st-dot-active { width: 22px; border-radius: 4px; background: var(--accent); }
+
+/* Animated underline link → indigo on hover */
+.storefront .st-link-accent { position: relative; color: var(--ink); transition: color .2s ease; }
+.storefront .st-link-accent:hover { color: var(--accent); }
+
+/* ============ Professional animation system (scoped, respects reduced-motion) ============ */
+.storefront .reveal { opacity: 0; transform: translateY(18px); }
+.storefront .reveal.in { opacity: 1; transform: none; transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1); }
+.storefront .reveal-1.in { transition-delay: .05s; }
+.storefront .reveal-2.in { transition-delay: .1s; }
+.storefront .reveal-3.in { transition-delay: .15s; }
+.storefront .reveal-4.in { transition-delay: .2s; }
+@media (prefers-reduced-motion: reduce) {
+  .storefront .reveal { opacity: 1 !important; transform: none !important; }
+}
+/* soft float for hero art */
+@keyframes st-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.storefront .st-float { animation: st-float 6s ease-in-out infinite; }
+/* image zoom-on-hover helper */
+.storefront .st-zoom { transition: transform .6s cubic-bezier(.16,1,.3,1); }
+.storefront .group:hover .st-zoom { transform: scale(1.06); }
+/* subtle marquee ticker */
+@keyframes st-ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.storefront .st-ticker { animation: st-ticker 30s linear infinite; }
+
+/* ---- Remap shared app primitives to the monochrome system (so preserved
+        widgets: AI chat, cart drawer, reviews, gallery, etc. stay on-brand) ---- */
+.storefront .glass-1, .storefront .glass-2, .storefront .glass-3 {
+  background: #fff !important; border: 1px solid var(--line) !important;
+  box-shadow: none !important; backdrop-filter: none !important; color: var(--ink-2);
+}
+.storefront .glass-input-surface { background: #fff !important; border: 1px solid var(--line-2) !important; color: var(--ink) !important; border-radius: var(--radius) !important; }
+.storefront .glass-input-surface:focus, .storefront input:focus.glass-input-surface, .storefront textarea:focus.glass-input-surface { border-color: var(--accent) !important; box-shadow: 0 0 0 3px rgba(79,70,229,.12) !important; }
+/* Primary CTAs across the storefront → unified indigo brand accent */
+.storefront .btn-gradient,
+.storefront [class*="bg-gradient-to-br"][class*="from-primary"],
+.storefront [class*="bg-gradient-to-r"][class*="from-primary"] { background: var(--accent) !important; color: #fff !important; box-shadow: none !important; border-radius: var(--radius) !important; border-color: transparent !important; transition: background .2s ease, box-shadow .2s ease, transform .12s ease !important; }
+.storefront .btn-gradient:hover,
+.storefront [class*="bg-gradient-to-br"][class*="from-primary"]:hover,
+.storefront [class*="bg-gradient-to-r"][class*="from-primary"]:hover { background: #4338ca !important; box-shadow: 0 10px 26px -12px rgba(79,70,229,.6) !important; transform: translateY(-1px) !important; }
+.storefront .text-gradient, .storefront .bg-clip-text.text-transparent { background: none !important; -webkit-text-fill-color: currentColor !important; color: var(--ink) !important; }
+.storefront .shimmer { background: var(--panel) !important; animation: none !important; }
+.storefront .eyebrow { color: var(--faint) !important; letter-spacing: .18em; }
+.storefront .bg-primary { background: var(--accent) !important; color: #fff !important; }
+.storefront .text-primary { color: var(--accent) !important; }
+.storefront .hover\:text-primary:hover { color: var(--accent) !important; }
+.storefront .ring-primary\/30, .storefront [class*="ring-primary/"] { --tw-ring-color: rgba(79,70,229,.3) !important; }
+.storefront [class*="border-primary/"] { border-color: var(--accent) !important; }
+.storefront .text-primary-foreground { color: #fff !important; }
+.storefront .ring-primary, .storefront [class*="ring-primary/"] { --tw-ring-color: var(--ink) !important; }
+.storefront [class*="border-primary/"] { border-color: var(--ink) !important; }
+.storefront [class*="bg-primary/"] { background-color: var(--panel) !important; color: var(--ink) !important; }
+.storefront [class*="hover\:bg-primary/"]:hover { background-color: var(--panel) !important; }
+.storefront [class*="bg-secondary/"] { background-color: var(--panel) !important; }
+.storefront .text-secondary, .storefront [class*="text-secondary"] { color: var(--ink) !important; }
+.storefront .shadow-glass, .storefront .shadow-glow-sm, .storefront .shadow-glow, .storefront .shadow-glass-lg { box-shadow: 0 1px 2px rgba(17,17,17,.04), 0 10px 30px -18px rgba(17,17,17,.14) !important; }
+/* White-alpha borders/fills (designed for dark bg) → hairlines/light panels */
+.storefront [class*="border-white/"] { border-color: var(--line) !important; }
+.storefront [class*="ring-white/"] { --tw-ring-color: var(--line) !important; }
+.storefront [class*="bg-white/"] { background-color: var(--panel) !important; }
+.storefront [class*="hover\:bg-white/"]:hover { background-color: var(--panel) !important; }
+.storefront .bg-background, .storefront [class*="bg-background"], .storefront .bg-card { background-color: #fff !important; }
+.storefront .text-foreground, .storefront [class*="text-foreground"] { color: var(--ink) !important; }
+.storefront .text-muted-foreground { color: var(--muted) !important; }
+.storefront [class*="hover\:bg-destructive/"]:hover { background-color: #f7f2f2 !important; }
+.storefront .text-destructive { color: #b42318 !important; }
+.storefront .text-warning, .storefront .fill-warning { color: var(--ink) !important; }
+.storefront .fill-warning { fill: var(--ink) !important; }
+.storefront .text-success { color: #157347 !important; }
+.storefront .bg-success { background-color: #157347 !important; color: #fff !important; }
+.storefront select option { background: #fff; color: var(--ink); }
+.storefront .icon-btn:hover { background: var(--panel) !important; }
+
+/* ============================================================================
+   PREMIUM LIGHT ADMIN — flat, clean cards (overrides glassmorphism on .light).
+   Elite minimal SaaS look: crisp white surfaces, hairline borders, soft shadow.
+   ============================================================================ */
+.light .glass-1 {
+  background: #fff !important;
+  border: 1px solid hsl(var(--border)) !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  box-shadow: 0 1px 2px rgba(15,23,42,.04) !important;
+}
+.light .glass-2 {
+  background: #fff !important;
+  border: 1px solid hsl(var(--border)) !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  box-shadow: 0 1px 3px rgba(15,23,42,.05) !important;
+}
+.light .glass-3 {
+  background: #fff !important;
+  border: 1px solid hsl(var(--border)) !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  box-shadow: 0 10px 34px -14px rgba(15,23,42,.16) !important;
+}
+.light .glass-2::before, .light .glass-3::before { display: none !important; }
+.light .glass-hover:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 14px 40px -18px rgba(15,23,42,.24) !important;
+  border-color: hsl(var(--border)) !important;
+}
+.light .glass-input-surface {
+  background: #fff !important;
+  border: 1px solid hsl(var(--border)) !important;
+  box-shadow: none !important;
+}
+.light .glass-input-surface:focus {
+  border-color: hsl(var(--primary)) !important;
+  box-shadow: 0 0 0 3px hsl(var(--primary) / 0.14) !important;
+}
+/* Flat indigo buttons (no animated gradient sheen) on light admin */
+.light .btn-gradient {
+  background: hsl(var(--primary)) !important;
+  animation: none !important; box-shadow: none !important;
+}
+.light .btn-gradient:hover { background: hsl(243 70% 53%) !important; transform: translateY(-1px) !important; box-shadow: 0 6px 18px -8px hsl(var(--primary) / 0.6) !important; }
+.light .btn-gradient::after { display: none !important; }
+/* Solid ink headings instead of animated gradient text on admin */
+.light .text-gradient {
+  background: none !important; -webkit-text-fill-color: currentColor !important;
+  color: hsl(var(--foreground)) !important; animation: none !important;
+}
+.light .shimmer {
+  background: linear-gradient(100deg, hsl(220 16% 94%) 30%, hsl(220 16% 97%) 50%, hsl(220 16% 94%) 70%) !important;
+  background-size: 200% 100%;
+}
+/* Sidebar active/hover accents → indigo */
+.light .sidebar-surface { background: #0f1729; }
+
+/* ----------------------------------------------------------------------------
+   White-alpha utility remap for the LIGHT admin content area.
+   Many admin pages ship custom tables/panels authored for the dark theme using
+   border-white/10, bg-white/5, divide-white/… — invisible on white surfaces.
+   Scope these to the main content only so the dark navy sidebar (which uses the
+   same utilities intentionally) is untouched.
+   ---------------------------------------------------------------------------- */
+.light #main-content [class*="border-white/"] { border-color: hsl(var(--border)) !important; }
+.light #main-content [class*="divide-white/"] > * + * { border-color: hsl(var(--border)) !important; }
+.light #main-content [class*="ring-white/"] { --tw-ring-color: hsl(var(--border)) !important; }
+.light #main-content [class*="bg-white/"] { background-color: hsl(var(--muted) / 0.55) !important; }
+.light #main-content [class*="hover\:bg-white/"]:hover { background-color: hsl(var(--muted)) !important; }
+
+/* Segmented / pill tab bars authored with bg-primary/20 read washed-out on
+   light; keep the crisp solid-indigo active state where pages use it. */
+.light #main-content .tab-active-fill { background: hsl(var(--primary)) !important; color: #fff !important; }
+
+/* Custom (non-DataTable) table headers get a subtle tinted header row. */
+.light #main-content thead tr { background-color: hsl(var(--muted) / 0.4); }
+
+/* Admin route transition — content fades + rises on navigation */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.page-transition { animation: page-in .34s cubic-bezier(.16,1,.3,1) both; }
+@media (prefers-reduced-motion: reduce) { .page-transition { animation: none; } }
+
+/* ============ Aria AI widget animations ============ */
+@keyframes aria-pop {
+  from { opacity: 0; transform: translateY(14px) scale(.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.aria .aria-pop { animation: aria-pop .32s cubic-bezier(.16,1,.3,1); transform-origin: bottom right; }
+@keyframes aria-msg-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+.aria .aria-msg { animation: aria-msg-in .35s cubic-bezier(.16,1,.3,1); }
+@media (prefers-reduced-motion: reduce) {
+  .aria .aria-pop, .aria .aria-msg { animation: none; }
+}

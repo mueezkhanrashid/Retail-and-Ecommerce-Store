@@ -1,0 +1,121 @@
+# ============================================================
+# OmniRetail ERP — one-command deployment
+#   docker compose up -d   →   http://localhost:3000
+# ============================================================
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: omniretail-erp:latest
+    container_name: omniretail-erp
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      # PostgreSQL (the `db` service below). Override via .env if using an external DB.
+      DATABASE_URL: "${DATABASE_URL:-postgresql://omniretail:omniretail@db:5432/omniretail?schema=public}"
+      # IMPORTANT: change this secret for production (openssl rand -base64 32)
+      NEXTAUTH_SECRET: "${NEXTAUTH_SECRET:-change-me-please-use-a-long-random-secret}"
+      NEXTAUTH_URL: "${NEXTAUTH_URL:-http://localhost:3000}"
+      # AI (OpenRouter free models) — optional
+      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:-}"
+      OPENROUTER_MODEL: "${OPENROUTER_MODEL:-meta-llama/llama-3.1-8b-instruct:free}"
+      # WhatsApp (UltraMsg) — optional
+      WA_Provider: "ultramsg"
+      Ultra_Instance: "${Ultra_Instance:-}"
+      WA_Ultra_token: "${WA_Ultra_token:-}"
+      # Email (SMTP) — optional
+      SMTP_HOST: "${SMTP_HOST:-}"
+      SMTP_PORT: "${SMTP_PORT:-587}"
+      SMTP_USER: "${SMTP_USER:-}"
+      SMTP_PASS: "${SMTP_PASS:-}"
+      SMTP_FROM: "${SMTP_FROM:-OmniRetail <no-reply@omniretail.pk>}"
+      # Redis (optional) — enable with: docker compose --profile redis up -d
+      REDIS_URL: "${REDIS_URL:-}"
+      # WhatsApp inbound webhook shared secret (optional)
+      WA_WEBHOOK_TOKEN: "${WA_WEBHOOK_TOKEN:-}"
+      # Payment gateway webhook HMAC secret (optional)
+      PAYMENT_WEBHOOK_SECRET: "${PAYMENT_WEBHOOK_SECRET:-}"
+    volumes:
+      # Persist uploaded images (the database lives in the `db` service).
+      - omniretail-uploads:/app/public/uploads
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:3000/api/auth/providers"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  # PostgreSQL database — tables are auto-created on first boot by the app entrypoint.
+  db:
+    image: postgres:16-alpine
+    container_name: omniretail-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: "${POSTGRES_USER:-omniretail}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-omniretail}"
+      POSTGRES_DB: "${POSTGRES_DB:-omniretail}"
+    volumes:
+      - omniretail-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-omniretail} -d ${POSTGRES_DB:-omniretail}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # Optional Redis for distributed rate limiting (multi-instance).
+  # Enable with: docker compose --profile redis up -d   (then set REDIS_URL=redis://redis:6379)
+  redis:
+    image: redis:7-alpine
+    container_name: omniretail-redis
+    restart: unless-stopped
+    profiles: ["redis"]
+    volumes:
+      - omniretail-redis:/data
+
+  # Optional automated daily PostgreSQL backups (profile-gated).
+  # Enable with:  docker compose --profile backup up -d
+  # Dumps to the `omniretail-backups` volume every BACKUP_INTERVAL seconds
+  # (default 24h) and prunes dumps older than RETENTION_DAYS (default 14).
+  backup:
+    image: postgres:16-alpine
+    container_name: omniretail-backup
+    restart: unless-stopped
+    profiles: ["backup"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: "${POSTGRES_USER:-omniretail}"
+      PGPASSWORD: "${POSTGRES_PASSWORD:-omniretail}"
+      PGDATABASE: "${POSTGRES_DB:-omniretail}"
+      BACKUP_INTERVAL: "${BACKUP_INTERVAL:-86400}"
+      RETENTION_DAYS: "${RETENTION_DAYS:-14}"
+    volumes:
+      - omniretail-backups:/backups
+    entrypoint:
+      - sh
+      - -c
+      - |
+        echo "Backup service started (every $$BACKUP_INTERVAL s, keep $$RETENTION_DAYS days).";
+        while true; do
+          TS=$$(date +%Y%m%d_%H%M%S);
+          echo "Backing up -> /backups/omniretail_$$TS.sql.gz";
+          pg_dump --no-owner --no-privileges --clean --if-exists | gzip -9 > /backups/omniretail_$$TS.sql.gz \
+            && echo "OK ($$(du -h /backups/omniretail_$$TS.sql.gz | cut -f1))" \
+            || echo "Backup FAILED";
+          find /backups -name 'omniretail_*.sql.gz' -mtime +$$RETENTION_DAYS -delete;
+          sleep $$BACKUP_INTERVAL;
+        done
+
+volumes:
+  omniretail-db:
+  omniretail-uploads:
+  omniretail-redis:
+  omniretail-backups:

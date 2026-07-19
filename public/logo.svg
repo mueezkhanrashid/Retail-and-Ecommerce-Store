@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="140" viewBox="0 0 560 140" role="img" aria-label="OmniRetail">
+  <defs>
+    <linearGradient id="brand" x1="20" y1="20" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="48%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="bag" x1="52" y1="52" x2="92" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A7F3D0"/>
+      <stop offset="55%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="wordAccent" x1="360" y1="40" x2="540" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+
+  <!-- mark -->
+  <g transform="translate(10 10)">
+    <path d="M60 6 a54 54 0 1 1 -38.2 15.8" fill="none" stroke="url(#brand)" stroke-width="13" stroke-linecap="round"/>
+    <circle cx="60" cy="6" r="7" fill="#6EE7B7"/>
+    <path d="M40 44 h40 a6.2 6.2 0 0 1 6.2 6.9 l-3.4 32 a8.6 8.6 0 0 1 -8.5 7.7 h-31.2 a8.6 8.6 0 0 1 -8.5 -7.7 l-3.4 -32 a6.2 6.2 0 0 1 6.2 -6.9 z" fill="url(#bag)"/>
+    <path d="M48.5 44 v-5.5 a11.5 11.5 0 0 1 23 0 v5.5" fill="none" stroke="url(#bag)" stroke-width="5.8" stroke-linecap="round"/>
+    <circle cx="52" cy="63" r="3" fill="#03140d"/>
+    <circle cx="68" cy="63" r="3" fill="#03140d"/>
+  </g>
+
+  <!-- wordmark -->
+  <g transform="translate(150 0)">
+    <text x="0" y="86" font-family="'Manrope','Segoe UI',system-ui,-apple-system,sans-serif" font-size="60" font-weight="800" letter-spacing="-1.5" fill="#F8FAFC">Omni<tspan fill="url(#wordAccent)">Retail</tspan></text>
+    <text x="2" y="112" font-family="'Inter','Segoe UI',system-ui,sans-serif" font-size="15" font-weight="600" letter-spacing="6" fill="#94A3B8">OMNICHANNEL COMMERCE</text>
+  </g>
+</svg>

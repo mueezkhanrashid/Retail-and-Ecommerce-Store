@@ -1,0 +1,1110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Retail Sales Data Warehouse — ADBMS Project Documentation</title>
+<style>
+  :root{
+    --ink:#0f1729; --body:#27324a; --muted:#64748b; --line:#e2e8f0; --soft:#f7f9fc;
+    --p1:#1e3a8a; --p2:#2563eb; --acc:#0ea5e9; --gold:#b45309; --green:#047857; --rose:#be123c;
+    --codebg:#0b1220; --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body{ margin:0; color:var(--body); background:#fff;
+    font-family:"Segoe UI",Inter,system-ui,Arial,sans-serif; font-size:11pt; line-height:1.65; }
+  .page{ max-width:830px; margin:0 auto; padding:46px 58px; }
+  h1,h2,h3,h4{ color:var(--ink); line-height:1.25; }
+  h1{ font-size:25pt; margin:0 0 6px; }
+  h2{ font-size:17pt; margin:8px 0 14px; color:var(--p1); display:flex; align-items:center; gap:12px; }
+  h2 .num{ display:inline-grid; place-items:center; width:38px;height:38px; border-radius:10px;
+    background:linear-gradient(135deg,var(--p1),var(--acc)); color:#fff; font-size:13pt; font-weight:800; flex:none; }
+  h3{ font-size:13pt; margin:20px 0 8px; color:var(--p2); }
+  h4{ font-size:11pt; margin:14px 0 6px; color:#334155; }
+  p{ margin:8px 0 } a{ color:var(--p2); text-decoration:none }
+  .lead{ font-size:11.5pt; color:#334155 }
+  .muted{ color:var(--muted) }
+  code{ font-family:"JetBrains Mono",Consolas,monospace; font-size:9pt; background:#eef2ff; color:#3730a3; padding:1px 5px; border-radius:4px }
+  pre{ background:var(--codebg); color:#e2e8f0; border-radius:var(--radius); padding:14px 16px; overflow:auto;
+    font-size:8.4pt; line-height:1.55; border:1px solid #1e293b; box-shadow:0 8px 24px -12px rgba(2,6,23,.4) }
+  pre code{ background:none; color:inherit; padding:0; font-size:8.4pt }
+  .kw{color:#c792ea}.str{color:#c3e88d}.com{color:#5f7e97;font-style:italic}.fn{color:#82aaff}.num{color:#f78c6c}.typ{color:#ffcb6b}.tbl{color:#7fdbca}
+  table{ width:100%; border-collapse:collapse; margin:12px 0; font-size:9.4pt; border-radius:10px; overflow:hidden; box-shadow:0 1px 0 var(--line) }
+  th,td{ border:1px solid var(--line); padding:7px 11px; text-align:left; vertical-align:top }
+  thead th{ background:linear-gradient(135deg,var(--p1),var(--p2)); color:#fff; font-weight:600; border-color:transparent }
+  tbody tr:nth-child(even) td{ background:var(--soft) }
+  .num-col{ text-align:right; font-variant-numeric:tabular-nums }
+  .tag{ display:inline-block; border-radius:999px; padding:2px 11px; font-size:8.3pt; font-weight:700; margin:1px }
+  .tag.b{ background:#dbeafe;color:#1d4ed8 } .tag.g{ background:#d1fae5;color:#047857 } .tag.a{ background:#fef3c7;color:#b45309 } .tag.r{ background:#ffe4e6;color:#be123c } .tag.v{ background:#ede9fe;color:#6d28d9 }
+  .callout{ background:linear-gradient(135deg,#eff6ff,#f0f9ff); border:1px solid #bfdbfe; border-left:5px solid var(--p2); border-radius:10px; padding:13px 17px; margin:14px 0 }
+  .callout.gold{ background:linear-gradient(135deg,#fffbeb,#fff7ed); border-color:#fde68a; border-left-color:var(--gold) }
+  .callout.green{ background:#ecfdf5; border-color:#a7f3d0; border-left-color:var(--green) }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:14px } .grid3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px }
+  .card{ border:1px solid var(--line); border-radius:12px; padding:15px 17px; background:#fff; box-shadow:0 6px 18px -14px rgba(2,6,23,.3) }
+  .kpi{ text-align:center; padding:16px 10px; border-radius:12px; background:linear-gradient(135deg,#1e3a8a,#0ea5e9); color:#fff }
+  .kpi .v{ font-size:21pt; font-weight:800; line-height:1 } .kpi .l{ font-size:8.5pt; opacity:.9; margin-top:5px; text-transform:uppercase; letter-spacing:.5px }
+  .fig{ margin:18px 0; text-align:center } .fig svg{ max-width:100%; height:auto; border-radius:12px }
+  .figcap{ font-size:9pt; color:var(--muted); margin-top:8px; font-style:italic }
+  .center{ text-align:center } ul,ol{ margin:8px 0 8px 22px } li{ margin:4px 0 }
+  .pagebreak{ page-break-before:always }
+  .toc-row{ display:flex; align-items:baseline; gap:8px; padding:5px 0; border-bottom:1px dotted var(--line) }
+  .toc-row .t{ flex:none; font-weight:600; color:var(--p1) } .toc-row .d{ flex:1; }
+  /* Cover */
+  .cover{ min-height:1000px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; position:relative; overflow:hidden;
+    background:
+      radial-gradient(900px 600px at 15% -5%, #dbeafe, transparent 55%),
+      radial-gradient(800px 600px at 100% 105%, #cffafe, transparent 50%),
+      linear-gradient(160deg,#f8fafc, #eef2ff); padding:60px 44px; border-radius:0 }
+  .cover .ribbon{ position:absolute; top:34px; left:0; right:0; text-align:center; color:#94a3b8; letter-spacing:3px; font-size:9.5pt; text-transform:uppercase }
+  .cover .cube{ width:104px;height:104px;border-radius:26px;background:linear-gradient(135deg,#1e3a8a,#0ea5e9);display:grid;place-items:center;color:#fff;font-size:50px;box-shadow:0 24px 50px -16px rgba(30,58,138,.55); }
+  .cover .badge{ display:inline-block; background:#1e3a8a; color:#fff; padding:8px 20px; border-radius:999px; font-weight:700; letter-spacing:.6px; font-size:9.5pt; margin-top:26px }
+  .cover h1{ font-size:42pt; margin:22px 0 6px; letter-spacing:-.5px; background:linear-gradient(120deg,#1e3a8a,#0ea5e9); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent }
+  .cover .sub{ font-size:14.5pt; color:#334155; max-width:580px }
+  .cover .stars{ margin-top:30px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap }
+  .cover .pill{ background:#fff; border:1px solid #dbeafe; border-radius:999px; padding:7px 16px; font-size:9.5pt; color:#1e3a8a; font-weight:600; box-shadow:0 6px 16px -12px rgba(2,6,23,.3) }
+  .cover .meta{ margin-top:42px; font-size:10pt; color:#475569; line-height:1.9 } .cover .meta b{ color:#0f1729 }
+  @media print{ .page{ padding:0 } h2{break-after:avoid} pre,table,.fig,.card,.kpi{break-inside:avoid} }
+</style>
+</head>
+<body>
+
+<!-- ===================== COVER ===================== -->
+<section class="page">
+  <div class="cover">
+    <div class="ribbon">Advanced Database Management Systems</div>
+    <div class="cube">▤</div>
+    <div class="badge">ADBMS PROJECT · DATA WAREHOUSING &amp; OLAP</div>
+    <h1>Retail Sales<br/>Data Warehouse</h1>
+    <p class="sub">A dimensional (star‑schema) data warehouse with ETL pipeline and OLAP analytics built over an omnichannel retail database</p>
+    <div class="stars">
+      <span class="pill">★ Star Schema</span>
+      <span class="pill">★ Fact &amp; Dimensions</span>
+      <span class="pill">★ ETL Pipeline</span>
+      <span class="pill">★ OLAP Operations</span>
+      <span class="pill">★ SQL Analytics</span>
+    </div>
+    <div class="meta">
+      <p><b>Database:</b> SQLite (relational OLTP + analytical OLAP warehouse)</p>
+      <p><b>Methodology:</b> Kimball dimensional modeling · ETL (Extract‑Transform‑Load)</p>
+      <p><b>Source System:</b> OmniRetail — Online Store + POS + ERP (operational/OLTP)</p>
+      <p><b>Deliverable:</b> Complete Technical &amp; Design Documentation</p>
+      <p style="margin-top:16px" class="muted">Version 1.0 · Project Submission</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TOC ===================== -->
+<section class="page pagebreak">
+  <h2><span class="num">≡</span> Table of Contents</h2>
+  <div style="margin-top:10px">
+    <div class="toc-row"><span class="t">1.</span><span class="d">Abstract</span><span class="muted">03</span></div>
+    <div class="toc-row"><span class="t">2.</span><span class="d">Introduction</span><span class="muted">04</span></div>
+    <div class="toc-row"><span class="t">3.</span><span class="d">Problem Statement</span><span class="muted">05</span></div>
+    <div class="toc-row"><span class="t">4.</span><span class="d">Objectives &amp; Scope</span><span class="muted">06</span></div>
+    <div class="toc-row"><span class="t">5.</span><span class="d">Literature &amp; Concepts: OLTP vs OLAP, Data Warehousing</span><span class="muted">07</span></div>
+    <div class="toc-row"><span class="t">6.</span><span class="d">System &amp; Warehouse Architecture</span><span class="muted">08</span></div>
+    <div class="toc-row"><span class="t">7.</span><span class="d">Source Database (OLTP) — ER Diagram</span><span class="muted">10</span></div>
+    <div class="toc-row"><span class="t">8.</span><span class="d">Dimensional Model — Star Schema</span><span class="muted">12</span></div>
+    <div class="toc-row"><span class="t">9.</span><span class="d">Fact &amp; Dimension Table Specifications</span><span class="muted">14</span></div>
+    <div class="toc-row"><span class="t">10.</span><span class="d">Data Flow Diagrams (DFD) &amp; ETL Process</span><span class="muted">16</span></div>
+    <div class="toc-row"><span class="t">11.</span><span class="d">Schema DDL — Full Implementation</span><span class="muted">19</span></div>
+    <div class="toc-row"><span class="t">12.</span><span class="d">ETL Pipeline — Implemented Code</span><span class="muted">21</span></div>
+    <div class="toc-row"><span class="t">13.</span><span class="d">OLAP Operations &amp; Analytical Queries (with results)</span><span class="muted">23</span></div>
+    <div class="toc-row"><span class="t">14.</span><span class="d">Relation Snapshots &amp; Data Samples</span><span class="muted">26</span></div>
+    <div class="toc-row"><span class="t">15.</span><span class="d">Normalization &amp; Design Justification</span><span class="muted">28</span></div>
+    <div class="toc-row"><span class="t">16.</span><span class="d">Indexing, Optimization &amp; Performance</span><span class="muted">29</span></div>
+    <div class="toc-row"><span class="t">17.</span><span class="d">Testing, Validation &amp; Results</span><span class="muted">30</span></div>
+    <div class="toc-row"><span class="t">18.</span><span class="d">Conclusion &amp; Future Work</span><span class="muted">31</span></div>
+  </div>
+</section>
+
+<!-- ===================== 1. ABSTRACT ===================== -->
+<section class="page pagebreak">
+  <h2><span class="num">1</span> Abstract</h2>
+  <p class="lead">This project designs and implements a <b>Retail Sales Data Warehouse</b> — an analytical (OLAP) database built on top of an operational omnichannel retail system that combines an online store, a point‑of‑sale (POS) terminal, and an ERP back‑office.</p>
+  <p>While the operational (OLTP) database is highly normalized for transactional integrity and speed, it is poorly suited to complex analytical questions such as <i>“What is the monthly profit per product category across all sales channels?”</i> This project addresses that gap by applying the <b>Kimball dimensional‑modeling methodology</b> to design a <b>star schema</b> consisting of one central <b>fact table</b> (<code>fact_sales</code>) surrounded by five conformed <b>dimension tables</b> (date, product, customer, branch, channel).</p>
+  <p>A complete <b>ETL pipeline</b> extracts data from the operational tables (orders, POS sales, products, customers), transforms it (surrogate‑key generation, category‑hierarchy flattening, measure computation), and loads it into the warehouse. The warehouse then supports the full range of <b>OLAP operations</b> — roll‑up, drill‑down, slice, dice, and pivot — demonstrated through analytical SQL queries with real results.</p>
+  <div class="grid3" style="margin-top:18px">
+    <div class="kpi"><div class="v">167</div><div class="l">Fact Rows Loaded</div></div>
+    <div class="kpi"><div class="v">5</div><div class="l">Dimensions</div></div>
+    <div class="kpi"><div class="v">Rs 21.5M</div><div class="l">Revenue Analysed</div></div>
+  </div>
+  <div class="callout green"><b>Outcome:</b> A working, query‑optimized data warehouse that turns raw transactional records into actionable business intelligence — answering category, time, channel, branch, product, and customer‑segment questions in a single star‑join.</div>
+</section>
+
+<!-- ===================== 2. INTRODUCTION ===================== -->
+<section class="page pagebreak">
+  <h2><span class="num">2</span> Introduction</h2>
+  <p>Modern retailers generate enormous volumes of transactional data across multiple channels. A <b>data warehouse</b> is a subject‑oriented, integrated, time‑variant, and non‑volatile collection of data designed specifically to support management decision‑making (Inmon). Unlike an operational database optimized for inserting and updating individual transactions, a data warehouse is optimized for <b>reading and aggregating</b> millions of rows to reveal trends.</p>
+  <h3>2.1 The Two Worlds: OLTP and OLAP</h3>
+  <p>This project deliberately builds <b>both</b> layers: the operational <b>OLTP</b> layer (the live retail application) and the analytical <b>OLAP</b> layer (the data warehouse). The ETL pipeline is the bridge between them.</p>
+  <table>
+    <thead><tr><th>Property</th><th>OLTP (Source Retail DB)</th><th>OLAP (Data Warehouse)</th></tr></thead>
+    <tbody>
+      <tr><td>Purpose</td><td>Run day‑to‑day operations</td><td>Support analysis &amp; decisions</td></tr>
+      <tr><td>Design</td><td>Normalized (3NF) — 44 tables</td><td>Dimensional (star) — 6 tables</td></tr>
+      <tr><td>Typical operation</td><td>INSERT / UPDATE single row</td><td>SELECT … GROUP BY (aggregate)</td></tr>
+      <tr><td>Data scope</td><td>Current, detailed</td><td>Historical, summarized</td></tr>
+      <tr><td>Query complexity</td><td>Simple, indexed look‑ups</td><td>Complex multi‑table aggregations</td></tr>
+      <tr><td>Redundancy</td><td>Minimized</td><td>Controlled redundancy for speed</td></tr>
+      <tr><td>Optimized for</td><td>Write throughput &amp; integrity</td><td>Read performance &amp; analytics</td></tr>
+    </tbody>
+  </table>
+  <h3>2.2 Why a Star Schema?</h3>
+  <p>The star schema was chosen over a fully normalized analytical model because it (a) minimizes the number of joins required for analytical queries — a single fact table joined directly to each dimension; (b) is intuitive for business users; and (c) is the de‑facto industry standard for BI tools. Where a category hierarchy exists, the model is <b>snowflake‑ready</b> (the product dimension stores both the leaf category and its parent).</p>
+</section>
+
+<!-- ===================== 3. PROBLEM STATEMENT ===================== -->
+<section class="page pagebreak">
+  <h2><span class="num">3</span> Problem Statement</h2>
+  <p>A growing omnichannel retailer sells through a physical shop (POS) and an online store, recording every sale in a normalized operational database. While this database is excellent for processing individual transactions, management cannot easily answer strategic, analytical questions from it.</p>
+  <h3>3.1 Limitations of Querying the OLTP Database Directly</h3>
+  <ul>
+    <li><b>Expensive joins:</b> A question like “monthly profit by category by channel” requires joining 6–8 normalized tables and computing cost on the fly — slow and complex.</li>
+    <li><b>No historical conformance:</b> Operational records change (prices, stock); there is no stable, time‑stamped snapshot for trend analysis.</li>
+    <li><b>Mixed grain:</b> Online orders and POS sales live in separate table families, making unified cross‑channel analysis awkward.</li>
+    <li><b>Analytical load harms operations:</b> Heavy aggregate scans on the live database degrade transaction performance.</li>
+    <li><b>No pre‑computed measures:</b> Profit, cost, and gross amount must be recomputed in every report.</li>
+  </ul>
+  <h3>3.2 The Analytical Questions to Answer</h3>
+  <table>
+    <thead><tr><th>#</th><th>Business Question</th><th>OLAP Operation</th></tr></thead>
+    <tbody>
+      <tr><td>Q1</td><td>Total revenue &amp; profit per product category?</td><td>Roll‑up (hierarchy)</td></tr>
+      <tr><td>Q2</td><td>How do sales trend month over month?</td><td>Time‑series roll‑up</td></tr>
+      <tr><td>Q3</td><td>Revenue by channel within each branch?</td><td>Slice &amp; dice</td></tr>
+      <tr><td>Q4</td><td>Which individual products drive the most profit?</td><td>Drill‑down</td></tr>
+      <tr><td>Q5</td><td>How do customer segments compare?</td><td>Dimensional grouping</td></tr>
+    </tbody>
+  </table>
+  <h3>3.3 Proposed Solution</h3>
+  <p>Design a dedicated <b>Retail Sales Data Warehouse</b> using a star schema, populate it with an automated <b>ETL pipeline</b> from the operational system, pre‑compute additive measures (quantity, gross, cost, profit), and expose the data for fast OLAP analysis — all without touching the live transactional workload.</p>
+</section>
+
+<!-- ===================== 4. OBJECTIVES ===================== -->
+<section class="page pagebreak">
+  <h2><span class="num">4</span> Objectives &amp; Scope</h2>
+  <h3>4.1 Objectives</h3>
+  <ol>
+    <li>Design a <b>dimensional star schema</b> (1 fact + 5 dimensions) for retail sales analysis.</li>
+    <li>Define the <b>grain</b> of the fact table precisely (one row per product per sales line).</li>
+    <li>Implement an <b>ETL pipeline</b> (Extract → Transform → Load) from OLTP to the warehouse.</li>
+    <li>Generate <b>surrogate keys</b> and conform dimensions across online &amp; POS channels.</li>
+    <li>Pre‑compute <b>additive measures</b>: quantity, gross amount, cost amount, profit amount.</li>
+    <li>Demonstrate all five <b>OLAP operations</b>: roll‑up, drill‑down, slice, dice, pivot.</li>
+    <li>Apply <b>indexing</b> on foreign keys for star‑join performance.</li>
+    <li>Validate warehouse totals against the source system.</li>
+  </ol>
+  <h3>4.2 Scope</h3>
+  <div class="grid2">
+    <div class="card"><b>In Scope</b><ul>
+      <li>Star schema design &amp; DDL</li>
+      <li>Date, Product, Customer, Branch, Channel dimensions</li>
+      <li>Sales fact table (transaction grain)</li>
+      <li>ETL from orders + POS sales</li>
+      <li>OLAP queries &amp; BI‑style reporting</li>
+      <li>Category hierarchy (snowflake‑ready)</li>
+      <li>Indexing &amp; query optimization</li>
+    </ul></div>
+    <div class="card"><b>Out of Scope / Future</b><ul>
+      <li>Slowly Changing Dimensions (Type 2 history)</li>
+      <li>Incremental / CDC‑based ETL scheduling</li>
+      <li>Inventory &amp; finance fact tables (multi‑star constellation)</li>
+      <li>Materialized aggregate (summary) tables</li>
+      <li>Integration with external BI tools (Power BI, Tableau)</li>
+    </ul></div>
+  </div>
+</section>
+
+<!-- ===================== 5. CONCEPTS ===================== -->
+<section class="page pagebreak">
+  <h2><span class="num">5</span> Concepts: OLTP vs OLAP &amp; Data Warehousing</h2>
+  <h3>5.1 Key Terminology</h3>
+  <table>
+    <thead><tr><th>Term</th><th>Definition in this project</th></tr></thead>
+    <tbody>
+      <tr><td><b>Fact table</b></td><td>Central table storing numeric, additive <i>measures</i> of a business process (a sale) at a defined grain.</td></tr>
+      <tr><td><b>Dimension table</b></td><td>Descriptive context (who, what, when, where, how) used to filter and group facts.</td></tr>
+      <tr><td><b>Grain</b></td><td>The level of detail of one fact row — here: <i>one product line within one sales transaction</i>.</td></tr>
+      <tr><td><b>Measure</b></td><td>A numeric value analyzed: quantity, gross amount, cost amount, profit amount.</td></tr>
+      <tr><td><b>Surrogate key</b></td><td>System‑generated integer PK in each dimension, decoupling the warehouse from source IDs.</td></tr>
+      <tr><td><b>Conformed dimension</b></td><td>A dimension (e.g. Date, Product) shared consistently across multiple facts/channels.</td></tr>
+      <tr><td><b>Degenerate dimension</b></td><td>A transaction identifier (order/receipt number) stored in the fact with no own table.</td></tr>
+      <tr><td><b>Star‑join</b></td><td>A query joining the fact table to several dimensions in a single hop.</td></tr>
+    </tbody>
+  </table>
+  <h3>5.2 OLAP Operations</h3>
+  <div class="grid2">
+    <div class="card"><b>Roll‑up</b><p class="muted" style="margin:4px 0 0">Aggregate up a hierarchy (product → category → all).</p></div>
+    <div class="card"><b>Drill‑down</b><p class="muted" style="margin:4px 0 0">Navigate to finer detail (category → individual product).</p></div>
+    <div class="card"><b>Slice</b><p class="muted" style="margin:4px 0 0">Fix one dimension value (e.g. channel = ‘POS’).</p></div>
+    <div class="card"><b>Dice</b><p class="muted" style="margin:4px 0 0">Select a sub‑cube across several dimensions (branch × channel).</p></div>
+  </div>
+  <h3>5.3 The Data Cube Concept</h3>
+  <p>Conceptually, the warehouse forms a multi‑dimensional <b>data cube</b>. Each axis is a dimension (Time, Product, Channel); each cell holds aggregated measures. OLAP operations are simply different ways of navigating this cube.</p>
+  <div class="fig">
+  <svg viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial" font-size="11">
+    <defs><linearGradient id="cf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs>
+    <!-- cube -->
+    <polygon points="150,90 320,90 320,230 150,230" fill="url(#cf)" opacity="0.92"/>
+    <polygon points="150,90 210,50 380,50 320,90" fill="#1e3a8a" opacity="0.9"/>
+    <polygon points="320,90 380,50 380,190 320,230" fill="#1d4ed8" opacity="0.9"/>
+    <!-- grid lines front -->
+    <g stroke="#ffffff" stroke-opacity="0.5" stroke-width="1">
+      <line x1="207" y1="90" x2="207" y2="230"/><line x1="263" y1="90" x2="263" y2="230"/>
+      <line x1="150" y1="137" x2="320" y2="137"/><line x1="150" y1="184" x2="320" y2="184"/>
+    </g>
+    <!-- axis labels -->
+    <text x="235" y="262" text-anchor="middle" fill="#1e3a8a" font-weight="700">Product / Category →</text>
+    <text x="120" y="165" text-anchor="middle" fill="#1e3a8a" font-weight="700" transform="rotate(-90 120 165)">Time (Month) →</text>
+    <text x="360" y="35" text-anchor="middle" fill="#1e3a8a" font-weight="700">Channel ↗</text>
+    <text x="235" y="165" text-anchor="middle" fill="#fff" font-size="9">measures: qty,</text>
+    <text x="235" y="178" text-anchor="middle" fill="#fff" font-size="9">revenue, profit</text>
+  </svg>
+  <div class="figcap">Figure 5.1 — The Retail Sales data cube (Time × Product × Channel)</div>
+  </div>
+</section>
+
+<!-- ===================== 6. ARCHITECTURE ===================== -->
+<section class="page pagebreak">
+  <h2><span class="num">6</span> System &amp; Warehouse Architecture</h2>
+  <p>The solution follows the classic three‑tier data‑warehousing architecture: a <b>source/OLTP tier</b>, an <b>ETL staging tier</b>, and an <b>analytical/OLAP warehouse tier</b> serving BI consumers.</p>
+  <div class="fig">
+  <svg viewBox="0 0 760 470" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial" font-size="11">
+    <defs>
+      <linearGradient id="t1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#475569"/><stop offset="1" stop-color="#64748b"/></linearGradient>
+      <linearGradient id="t2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b45309"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+      <linearGradient id="t3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient>
+      <marker id="aa" markerWidth="12" markerHeight="12" refX="9" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 Z" fill="#1e3a8a"/></marker>
+    </defs>
+    <!-- Tier 1: source -->
+    <rect x="24" y="40" width="180" height="380" rx="14" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <rect x="24" y="40" width="180" height="34" rx="14" fill="url(#t1)"/><text x="114" y="62" text-anchor="middle" fill="#fff" font-weight="700">① SOURCE (OLTP)</text>
+    <g font-size="10">
+      <rect x="42" y="92" width="144" height="40" rx="8" fill="#fff" stroke="#94a3b8"/><text x="114" y="110" text-anchor="middle" font-weight="600">Online Orders</text><text x="114" y="124" text-anchor="middle" fill="#64748b" font-size="9">Order, OrderItem</text>
+      <rect x="42" y="146" width="144" height="40" rx="8" fill="#fff" stroke="#94a3b8"/><text x="114" y="164" text-anchor="middle" font-weight="600">POS Sales</text><text x="114" y="178" text-anchor="middle" fill="#64748b" font-size="9">POSSale, items</text>
+      <rect x="42" y="200" width="144" height="40" rx="8" fill="#fff" stroke="#94a3b8"/><text x="114" y="218" text-anchor="middle" font-weight="600">Products</text><text x="114" y="232" text-anchor="middle" fill="#64748b" font-size="9">+ Category, Brand</text>
+      <rect x="42" y="254" width="144" height="40" rx="8" fill="#fff" stroke="#94a3b8"/><text x="114" y="272" text-anchor="middle" font-weight="600">Customers</text></g>
+      <rect x="42" y="308" width="144" height="40" rx="8" fill="#fff" stroke="#94a3b8"/><text x="114" y="326" text-anchor="middle" font-weight="600">Branches</text>
+      <text x="114" y="372" text-anchor="middle" fill="#64748b" font-size="9">SQLite · 44 normalized</text>
+      <text x="114" y="386" text-anchor="middle" fill="#64748b" font-size="9">tables (3NF)</text>
+    <!-- arrow -->
+    <line x1="204" y1="230" x2="262" y2="230" stroke="#1e3a8a" stroke-width="2.5" marker-end="url(#aa)"/>
+    <!-- Tier 2: ETL -->
+    <rect x="264" y="120" width="200" height="220" rx="14" fill="#fffbeb" stroke="#fcd34d"/>
+    <rect x="264" y="120" width="200" height="34" rx="14" fill="url(#t2)"/><text x="364" y="142" text-anchor="middle" fill="#fff" font-weight="700">② ETL PIPELINE</text>
+    <g font-size="10">
+      <rect x="282" y="168" width="164" height="34" rx="8" fill="#fff" stroke="#f59e0b"/><text x="364" y="189" text-anchor="middle" font-weight="600">Extract (read OLTP)</text>
+      <rect x="282" y="212" width="164" height="48" rx="8" fill="#fff" stroke="#f59e0b"/><text x="364" y="230" text-anchor="middle" font-weight="600">Transform</text><text x="364" y="244" text-anchor="middle" fill="#92400e" font-size="8.5">surrogate keys · flatten</text><text x="364" y="254" text-anchor="middle" fill="#92400e" font-size="8.5">hierarchy · compute measures</text>
+      <rect x="282" y="270" width="164" height="34" rx="8" fill="#fff" stroke="#f59e0b"/><text x="364" y="291" text-anchor="middle" font-weight="600">Load (insert star)</text>
+      <text x="364" y="324" text-anchor="middle" fill="#92400e" font-size="9">etl.cjs · Node + better‑sqlite3</text>
+    </g>
+    <line x1="464" y1="230" x2="522" y2="230" stroke="#1e3a8a" stroke-width="2.5" marker-end="url(#aa)"/>
+    <!-- Tier 3: warehouse -->
+    <rect x="524" y="40" width="212" height="380" rx="14" fill="#eff6ff" stroke="#bfdbfe"/>
+    <rect x="524" y="40" width="212" height="34" rx="14" fill="url(#t3)"/><text x="630" y="62" text-anchor="middle" fill="#fff" font-weight="700">③ WAREHOUSE (OLAP)</text>
+    <g font-size="9.5">
+      <rect x="582" y="180" width="96" height="40" rx="8" fill="#1e3a8a"/><text x="630" y="198" text-anchor="middle" fill="#fff" font-weight="700">fact_sales</text><text x="630" y="212" text-anchor="middle" fill="#bfdbfe" font-size="8">measures</text>
+      <rect x="544" y="92" width="80" height="30" rx="7" fill="#fff" stroke="#60a5fa"/><text x="584" y="111" text-anchor="middle" font-weight="600">dim_date</text>
+      <rect x="640" y="92" width="86" height="30" rx="7" fill="#fff" stroke="#60a5fa"/><text x="683" y="111" text-anchor="middle" font-weight="600">dim_product</text>
+      <rect x="544" y="280" width="92" height="30" rx="7" fill="#fff" stroke="#60a5fa"/><text x="590" y="299" text-anchor="middle" font-weight="600">dim_customer</text>
+      <rect x="646" y="280" width="80" height="30" rx="7" fill="#fff" stroke="#60a5fa"/><text x="686" y="299" text-anchor="middle" font-weight="600">dim_branch</text>
+      <rect x="585" y="334" width="90" height="30" rx="7" fill="#fff" stroke="#60a5fa"/><text x="630" y="353" text-anchor="middle" font-weight="600">dim_channel</text>
+      <g stroke="#60a5fa" stroke-width="1.3">
+        <line x1="600" y1="122" x2="618" y2="180"/><line x1="675" y1="122" x2="650" y2="180"/>
+        <line x1="600" y1="280" x2="618" y2="220"/><line x1="675" y1="280" x2="650" y2="220"/>
+        <line x1="630" y1="334" x2="630" y2="220"/>
+      </g>
+      <text x="630" y="392" text-anchor="middle" fill="#1e3a8a" font-size="9">Star schema · indexed FKs</text>
+    </g>
+  </svg>
+  <div class="figcap">Figure 6.1 — Three‑tier data‑warehouse architecture: Source (OLTP) → ETL → Star‑schema Warehouse (OLAP)</div>
+  </div>
+  <h3>6.1 Data Lifecycle</h3>
+  <ol>
+    <li><b>Capture:</b> Every online order and POS sale is written to the normalized operational database.</li>
+    <li><b>Extract:</b> The ETL job reads orders, POS sales, products, customers and branches.</li>
+    <li><b>Transform:</b> It builds surrogate keys, flattens the category hierarchy, derives the date dimension, and computes gross/cost/profit measures.</li>
+    <li><b>Load:</b> Conformed dimensions and the sales fact are inserted into the warehouse.</li>
+    <li><b>Analyze:</b> OLAP queries roll‑up, drill‑down, slice and dice the star to produce business intelligence.</li>
+  </ol>
+</section>
+
+<!-- ===================== 7. OLTP ERD ===================== -->
+<section class="page pagebreak">
+  <h2><span class="num">7</span> Source Database (OLTP) — Entity Relationship Diagram</h2>
+  <p>The operational database from which the warehouse is fed. The diagram below uses <b>crow's‑foot notation</b>: <b>‖</b> = one (mandatory), <b>&lt;</b> (crow's foot) = many. Primary keys are marked <span class="tag v">PK</span> and foreign keys <span class="tag b">FK</span>.</p>
+
+  <div class="fig">
+  <svg viewBox="0 0 760 540" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial" font-size="9.5">
+    <style>
+      .tbl{fill:#fff;stroke:#1e3a8a;stroke-width:1.4}
+      .th{fill:#1e3a8a}.thx{fill:#fff;font-weight:700;font-size:10px}
+      .pk{fill:#6d28d9;font-weight:700}.fk{fill:#2563eb}.col{fill:#334155}
+      .rl{stroke:#0ea5e9;stroke-width:1.6;fill:none}
+      .lbl{fill:#0369a1;font-size:8px;font-style:italic}
+    </style>
+
+    <!-- CUSTOMER -->
+    <g>
+      <rect class="tbl" x="20" y="40" width="150" height="92" rx="6"/>
+      <rect class="th" x="20" y="40" width="150" height="20" rx="6"/><text class="thx" x="30" y="54">CUSTOMER</text>
+      <text class="pk" x="30" y="76">PK  customer_id</text>
+      <text class="col" x="30" y="90">name, city</text>
+      <text class="col" x="30" y="104">segment, tier</text>
+      <text class="col" x="30" y="118">loyalty_points</text>
+    </g>
+    <!-- ORDER -->
+    <g>
+      <rect class="tbl" x="300" y="30" width="160" height="106" rx="6"/>
+      <rect class="th" x="300" y="30" width="160" height="20" rx="6"/><text class="thx" x="310" y="44">ORDER</text>
+      <text class="pk" x="310" y="66">PK  order_id</text>
+      <text class="fk" x="310" y="80">FK  customer_id</text>
+      <text class="fk" x="310" y="94">FK  branch_id</text>
+      <text class="col" x="310" y="108">status, channel</text>
+      <text class="col" x="310" y="122">total, payment</text>
+    </g>
+    <!-- ORDER_ITEM -->
+    <g>
+      <rect class="tbl" x="560" y="40" width="178" height="92" rx="6"/>
+      <rect class="th" x="560" y="40" width="178" height="20" rx="6"/><text class="thx" x="570" y="54">ORDER_ITEM</text>
+      <text class="pk" x="570" y="76">PK  order_item_id</text>
+      <text class="fk" x="570" y="90">FK  order_id</text>
+      <text class="fk" x="570" y="104">FK  product_id</text>
+      <text class="col" x="570" y="118">qty, unit_price, total</text>
+    </g>
+    <!-- PRODUCT -->
+    <g>
+      <rect class="tbl" x="560" y="200" width="178" height="108" rx="6"/>
+      <rect class="th" x="560" y="200" width="178" height="20" rx="6"/><text class="thx" x="570" y="214">PRODUCT</text>
+      <text class="pk" x="570" y="236">PK  product_id</text>
+      <text class="col" x="570" y="250">sku, barcode, name</text>
+      <text class="fk" x="570" y="264">FK  category_id</text>
+      <text class="fk" x="570" y="278">FK  brand_id</text>
+      <text class="col" x="570" y="292">cost_price, sell_price</text>
+    </g>
+    <!-- CATEGORY -->
+    <g>
+      <rect class="tbl" x="560" y="350" width="178" height="78" rx="6"/>
+      <rect class="th" x="560" y="350" width="178" height="20" rx="6"/><text class="thx" x="570" y="364">CATEGORY</text>
+      <text class="pk" x="570" y="386">PK  category_id</text>
+      <text class="fk" x="570" y="400">FK  parent_id (self)</text>
+      <text class="col" x="570" y="414">name, slug</text>
+    </g>
+    <!-- POS_SALE -->
+    <g>
+      <rect class="tbl" x="300" y="200" width="160" height="98" rx="6"/>
+      <rect class="th" x="300" y="200" width="160" height="20" rx="6"/><text class="thx" x="310" y="214">POS_SALE</text>
+      <text class="pk" x="310" y="236">PK  pos_sale_id</text>
+      <text class="fk" x="310" y="250">FK  customer_id</text>
+      <text class="fk" x="310" y="264">FK  branch_id</text>
+      <text class="col" x="310" y="278">receipt_no, total</text>
+      <text class="col" x="310" y="292">payment_method</text>
+    </g>
+    <!-- POS_SALE_ITEM -->
+    <g>
+      <rect class="tbl" x="300" y="330" width="170" height="92" rx="6"/>
+      <rect class="th" x="300" y="330" width="170" height="20" rx="6"/><text class="thx" x="310" y="344">POS_SALE_ITEM</text>
+      <text class="pk" x="310" y="366">PK  pos_item_id</text>
+      <text class="fk" x="310" y="380">FK  pos_sale_id</text>
+      <text class="fk" x="310" y="394">FK  product_id</text>
+      <text class="col" x="310" y="408">qty, unit_price, total</text>
+    </g>
+    <!-- BRANCH -->
+    <g>
+      <rect class="tbl" x="20" y="330" width="150" height="74" rx="6"/>
+      <rect class="th" x="20" y="330" width="150" height="20" rx="6"/><text class="thx" x="30" y="344">BRANCH</text>
+      <text class="pk" x="30" y="366">PK  branch_id</text>
+      <text class="col" x="30" y="380">name, code</text>
+      <text class="col" x="30" y="394">address</text>
+    </g>
+    <!-- INVOICE -->
+    <g>
+      <rect class="tbl" x="20" y="180" width="150" height="78" rx="6"/>
+      <rect class="th" x="20" y="180" width="150" height="20" rx="6"/><text class="thx" x="30" y="194">INVOICE</text>
+      <text class="pk" x="30" y="216">PK  invoice_id</text>
+      <text class="fk" x="30" y="230">FK  order_id</text>
+      <text class="col" x="30" y="244">type, status, total</text>
+    </g>
+
+    <!-- relationships -->
+    <!-- customer 1..* order -->
+    <path class="rl" d="M170,86 C235,86 250,80 300,80"/><text class="lbl" x="205" y="74">places</text>
+    <!-- order 1..* order_item -->
+    <path class="rl" d="M460,84 C510,84 520,86 560,86"/><text class="lbl" x="495" y="76">contains</text>
+    <!-- product 1..* order_item -->
+    <path class="rl" d="M649,200 C649,170 649,150 649,132"/><text class="lbl" x="654" y="170">in</text>
+    <!-- product belongs to category -->
+    <path class="rl" d="M649,308 C649,325 649,335 649,350"/><text class="lbl" x="654" y="332">grouped</text>
+    <!-- customer 1..* pos_sale -->
+    <path class="rl" d="M120,132 C120,165 250,210 300,225"/><text class="lbl" x="180" y="180">buys (POS)</text>
+    <!-- pos_sale 1..* pos_item -->
+    <path class="rl" d="M380,298 C380,312 380,320 380,330"/><text class="lbl" x="385" y="318">contains</text>
+    <!-- product 1..* pos_item -->
+    <path class="rl" d="M560,280 C510,300 490,360 470,375"/><text class="lbl" x="500" y="350">in</text>
+    <!-- branch 1..* order & pos -->
+    <path class="rl" d="M120,330 C120,260 250,150 300,110"/><text class="lbl" x="150" y="250">at branch</text>
+    <!-- order 1..1 invoice -->
+    <path class="rl" d="M300,120 C220,140 150,160 130,180"/><text class="lbl" x="200" y="150">billed</text>
+  </svg>
+  <div class="figcap">Figure 7.1 — Operational (OLTP) ER diagram of the core sales entities (crow's‑foot notation)</div>
+  </div>
+
+  <h3>7.1 Cardinality &amp; Relationship Summary</h3>
+  <table>
+    <thead><tr><th>Parent</th><th>Child</th><th>Cardinality</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>CUSTOMER</td><td>ORDER</td><td>1 : N</td><td>A customer places many orders</td></tr>
+      <tr><td>CUSTOMER</td><td>POS_SALE</td><td>1 : N</td><td>A customer makes many counter purchases</td></tr>
+      <tr><td>ORDER</td><td>ORDER_ITEM</td><td>1 : N</td><td>An order contains many line items</td></tr>
+      <tr><td>POS_SALE</td><td>POS_SALE_ITEM</td><td>1 : N</td><td>A receipt contains many line items</td></tr>
+      <tr><td>PRODUCT</td><td>ORDER_ITEM / POS_SALE_ITEM</td><td>1 : N</td><td>A product appears on many sale lines</td></tr>
+      <tr><td>CATEGORY</td><td>PRODUCT</td><td>1 : N</td><td>A category groups many products</td></tr>
+      <tr><td>CATEGORY</td><td>CATEGORY</td><td>1 : N (self)</td><td>Parent–child category hierarchy</td></tr>
+      <tr><td>BRANCH</td><td>ORDER / POS_SALE</td><td>1 : N</td><td>Sales occur at a branch</td></tr>
+      <tr><td>ORDER</td><td>INVOICE</td><td>1 : 1</td><td>Each order has one invoice</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===================== 8. STAR SCHEMA ===================== -->
+<section class="page pagebreak">
+  <h2><span class="num">8</span> Dimensional Model — Star Schema</h2>
+  <p>The heart of the data warehouse. A central <b>fact_sales</b> table holds the numeric measures and foreign keys to five dimensions. The shape — one fact surrounded by dimensions — gives the schema its name.</p>
+
+  <div class="fig">
+  <svg viewBox="0 0 760 560" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial" font-size="9.3">
+    <defs>
+      <linearGradient id="fact" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b45309"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+      <linearGradient id="dim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
+    </defs>
+    <style>
+      .dim{fill:#fff;stroke:#2563eb;stroke-width:1.5}
+      .dh{fill:url(#dim)} .dht{fill:#fff;font-weight:700;font-size:10px}
+      .dpk{fill:#6d28d9;font-weight:700;font-size:8.6px} .dc{fill:#334155;font-size:8.6px}
+      .link{stroke:#94a3b8;stroke-width:2;stroke-dasharray:5 4}
+    </style>
+
+    <!-- links (drawn first, behind) -->
+    <line class="link" x1="380" y1="280" x2="155" y2="120"/>
+    <line class="link" x1="380" y1="280" x2="605" y2="120"/>
+    <line class="link" x1="380" y1="280" x2="120" y2="430"/>
+    <line class="link" x1="380" y1="280" x2="640" y2="430"/>
+    <line class="link" x1="380" y1="280" x2="380" y2="500"/>
+
+    <!-- FACT (center) -->
+    <g>
+      <rect x="288" y="195" width="184" height="170" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+      <rect x="288" y="195" width="184" height="24" rx="10" fill="url(#fact)"/>
+      <text x="380" y="212" text-anchor="middle" fill="#fff" font-weight="800" font-size="11">★ FACT_SALES</text>
+      <text x="300" y="236" class="dpk" fill="#6d28d9">PK sales_key</text>
+      <text x="300" y="250" fill="#2563eb" font-size="8.6">FK date_key</text>
+      <text x="300" y="263" fill="#2563eb" font-size="8.6">FK product_key</text>
+      <text x="300" y="276" fill="#2563eb" font-size="8.6">FK customer_key</text>
+      <text x="300" y="289" fill="#2563eb" font-size="8.6">FK branch_key</text>
+      <text x="300" y="302" fill="#2563eb" font-size="8.6">FK channel_key</text>
+      <line x1="298" y1="310" x2="462" y2="310" stroke="#fcd34d"/>
+      <text x="300" y="324" fill="#b45309" font-weight="700" font-size="8.6">— MEASURES —</text>
+      <text x="300" y="337" fill="#334155" font-size="8.6">quantity, gross_amount</text>
+      <text x="300" y="350" fill="#334155" font-size="8.6">cost_amount, profit_amount</text>
+      <text x="300" y="361" fill="#64748b" font-size="7.8">degenerate: txn_no</text>
+    </g>
+
+    <!-- DIM_DATE (top-left) -->
+    <g><rect class="dim" x="40" y="40" width="160" height="86" rx="8"/><rect class="dh" x="40" y="40" width="160" height="20" rx="8"/><text class="dht" x="50" y="54">DIM_DATE</text>
+      <text class="dpk" x="50" y="74">PK date_key</text><text class="dc" x="50" y="87">full_date, day, month</text><text class="dc" x="50" y="100">quarter, year</text><text class="dc" x="50" y="113">day_of_week, is_weekend</text></g>
+    <!-- DIM_PRODUCT (top-right) -->
+    <g><rect class="dim" x="558" y="40" width="170" height="100" rx="8"/><rect class="dh" x="558" y="40" width="170" height="20" rx="8"/><text class="dht" x="568" y="54">DIM_PRODUCT</text>
+      <text class="dpk" x="568" y="74">PK product_key</text><text class="dc" x="568" y="87">product_id, sku, name</text><text class="dc" x="568" y="100">brand, category</text><text class="dc" x="568" y="113">parent_category</text><text class="dc" x="568" y="126">unit_cost, unit_price</text></g>
+    <!-- DIM_CUSTOMER (bottom-left) -->
+    <g><rect class="dim" x="34" y="396" width="170" height="86" rx="8"/><rect class="dh" x="34" y="396" width="170" height="20" rx="8"/><text class="dht" x="44" y="410">DIM_CUSTOMER</text>
+      <text class="dpk" x="44" y="430">PK customer_key</text><text class="dc" x="44" y="443">customer_id, name</text><text class="dc" x="44" y="456">city, segment</text><text class="dc" x="44" y="469">membership_level</text></g>
+    <!-- DIM_BRANCH (bottom-right) -->
+    <g><rect class="dim" x="560" y="396" width="166" height="74" rx="8"/><rect class="dh" x="560" y="396" width="166" height="20" rx="8"/><text class="dht" x="570" y="410">DIM_BRANCH</text>
+      <text class="dpk" x="570" y="430">PK branch_key</text><text class="dc" x="570" y="443">branch_id, name</text><text class="dc" x="570" y="456">city</text></g>
+    <!-- DIM_CHANNEL (bottom-center) -->
+    <g><rect class="dim" x="295" y="492" width="170" height="60" rx="8"/><rect class="dh" x="295" y="492" width="170" height="20" rx="8"/><text class="dht" x="305" y="506">DIM_CHANNEL</text>
+      <text class="dpk" x="305" y="526">PK channel_key</text><text class="dc" x="305" y="539">channel, payment_method</text></g>
+  </svg>
+  <div class="figcap">Figure 8.1 — Retail Sales <b>Star Schema</b>: one fact table (amber) joined to five dimension tables (blue)</div>
+  </div>
+
+  <h3>8.1 Grain Declaration</h3>
+  <div class="callout gold"><b>Grain:</b> One row in <code>fact_sales</code> represents <b>a single product line item within a single sales transaction</b> (one product, one order/receipt). This is the most atomic, flexible grain — every higher‑level aggregate (by day, month, category, branch, channel, segment) can be derived from it.</div>
+
+  <h3>8.2 Why Star (not Snowflake)?</h3>
+  <p>The product category hierarchy is intentionally <b>denormalized</b> into <code>dim_product</code> (both <code>category</code> and <code>parent_category</code> are stored). This keeps category roll‑ups to a single join, trading a small amount of controlled redundancy for significantly faster and simpler analytical queries — the core principle of star‑schema design. The model remains <b>snowflake‑ready</b>: the hierarchy could be split into a separate <code>dim_category</code> table if dimension size ever warranted it.</p>
+</section>
+
+<!-- ===================== 9. TABLE SPECS ===================== -->
+<section class="page pagebreak">
+  <h2><span class="num">9</span> Fact &amp; Dimension Table Specifications</h2>
+
+  <h3>9.1 FACT_SALES (transaction grain)</h3>
+  <table>
+    <thead><tr><th>Column</th><th>Type</th><th>Key</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>sales_key</td><td>INTEGER</td><td><span class="tag v">PK</span></td><td>Surrogate primary key</td></tr>
+      <tr><td>date_key</td><td>INTEGER</td><td><span class="tag b">FK</span></td><td>→ dim_date</td></tr>
+      <tr><td>product_key</td><td>INTEGER</td><td><span class="tag b">FK</span></td><td>→ dim_product</td></tr>
+      <tr><td>customer_key</td><td>INTEGER</td><td><span class="tag b">FK</span></td><td>→ dim_customer (nullable: guest)</td></tr>
+      <tr><td>branch_key</td><td>INTEGER</td><td><span class="tag b">FK</span></td><td>→ dim_branch</td></tr>
+      <tr><td>channel_key</td><td>INTEGER</td><td><span class="tag b">FK</span></td><td>→ dim_channel</td></tr>
+      <tr><td>txn_no</td><td>TEXT</td><td><span class="tag a">DD</span></td><td>Degenerate dimension (order/receipt no.)</td></tr>
+      <tr><td>quantity</td><td>INTEGER</td><td><span class="tag g">M</span></td><td>Units sold (additive)</td></tr>
+      <tr><td>gross_amount</td><td>INTEGER</td><td><span class="tag g">M</span></td><td>qty × price, paisa (additive)</td></tr>
+      <tr><td>cost_amount</td><td>INTEGER</td><td><span class="tag g">M</span></td><td>qty × unit_cost, paisa (additive)</td></tr>
+      <tr><td>profit_amount</td><td>INTEGER</td><td><span class="tag g">M</span></td><td>gross − cost, paisa (additive)</td></tr>
+    </tbody>
+  </table>
+  <p class="muted"><span class="tag v">PK</span> primary key · <span class="tag b">FK</span> foreign key · <span class="tag a">DD</span> degenerate dimension · <span class="tag g">M</span> measure</p>
+
+  <h3>9.2 Dimension Tables</h3>
+  <div class="grid2">
+    <div class="card"><b>DIM_DATE</b> <span class="muted">— time dimension</span>
+      <table style="margin-top:8px"><tbody>
+        <tr><td>date_key</td><td><span class="tag v">PK</span> yyyymmdd</td></tr>
+        <tr><td>full_date, day, month, month_name</td><td>calendar</td></tr>
+        <tr><td>quarter, year</td><td>roll‑up levels</td></tr>
+        <tr><td>day_of_week, is_weekend</td><td>behavioural</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card"><b>DIM_PRODUCT</b> <span class="muted">— with hierarchy</span>
+      <table style="margin-top:8px"><tbody>
+        <tr><td>product_key</td><td><span class="tag v">PK</span></td></tr>
+        <tr><td>product_id, sku, name, brand</td><td>attributes</td></tr>
+        <tr><td>category → parent_category</td><td>hierarchy</td></tr>
+        <tr><td>unit_cost, unit_price</td><td>economics</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card"><b>DIM_CUSTOMER</b>
+      <table style="margin-top:8px"><tbody>
+        <tr><td>customer_key</td><td><span class="tag v">PK</span></td></tr>
+        <tr><td>customer_id, name, city</td><td>attributes</td></tr>
+        <tr><td>segment, membership_level</td><td>analysis</td></tr>
+      </tbody></table>
+    </div>
+    <div class="card"><b>DIM_BRANCH &amp; DIM_CHANNEL</b>
+      <table style="margin-top:8px"><tbody>
+        <tr><td>branch_key</td><td><span class="tag v">PK</span> name, city</td></tr>
+        <tr><td>channel_key</td><td><span class="tag v">PK</span></td></tr>
+        <tr><td>channel</td><td>ONLINE / POS</td></tr>
+        <tr><td>payment_method</td><td>CASH / EASYPAISA …</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 10. DFD / ETL ===================== -->
+<section class="page pagebreak">
+  <h2><span class="num">10</span> Data Flow Diagrams &amp; ETL Process</h2>
+
+  <h3>10.1 Level‑0 — Context Diagram</h3>
+  <div class="fig">
+  <svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial" font-size="10.5">
+    <defs><marker id="d0" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0ea5e9"/></marker></defs>
+    <circle cx="360" cy="150" r="76" fill="url(#t3)"/><text x="360" y="144" text-anchor="middle" fill="#fff" font-weight="800" font-size="11">0</text><text x="360" y="162" text-anchor="middle" fill="#e0f2fe" font-size="10">Sales Data Warehouse</text>
+    <rect x="40" y="44" width="150" height="48" rx="8" fill="#fff" stroke="#0ea5e9"/><text x="115" y="66" text-anchor="middle" font-weight="600">OLTP Retail DB</text><text x="115" y="82" text-anchor="middle" font-size="9" fill="#64748b">orders, POS, products</text>
+    <rect x="40" y="210" width="150" height="48" rx="8" fill="#fff" stroke="#0ea5e9"/><text x="115" y="232" text-anchor="middle" font-weight="600">ETL Scheduler</text><text x="115" y="248" text-anchor="middle" font-size="9" fill="#64748b">extract trigger</text>
+    <rect x="530" y="44" width="150" height="48" rx="8" fill="#fff" stroke="#0ea5e9"/><text x="605" y="66" text-anchor="middle" font-weight="600">Analyst / Owner</text><text x="605" y="82" text-anchor="middle" font-size="9" fill="#64748b">OLAP queries</text>
+    <rect x="530" y="210" width="150" height="48" rx="8" fill="#fff" stroke="#0ea5e9"/><text x="605" y="232" text-anchor="middle" font-weight="600">BI Reports</text><text x="605" y="248" text-anchor="middle" font-size="9" fill="#64748b">dashboards, KPIs</text>
+    <line x1="190" y1="66" x2="288" y2="120" stroke="#0ea5e9" marker-end="url(#d0)"/><text x="210" y="100" font-size="8.5" fill="#475569">raw rows</text>
+    <line x1="190" y1="234" x2="290" y2="180" stroke="#0ea5e9" marker-end="url(#d0)"/><text x="208" y="222" font-size="8.5" fill="#475569">run ETL</text>
+    <line x1="432" y1="120" x2="530" y2="66" stroke="#0ea5e9" marker-end="url(#d0)"/><text x="470" y="100" font-size="8.5" fill="#475569">aggregates</text>
+    <line x1="432" y1="180" x2="530" y2="234" stroke="#0ea5e9" marker-end="url(#d0)"/><text x="470" y="222" font-size="8.5" fill="#475569">measures</text>
+  </svg>
+  <div class="figcap">Figure 10.1 — Level‑0 (context) DFD of the data‑warehouse system</div>
+  </div>
+
+  <h3>10.2 Level‑1 — ETL Process Decomposition</h3>
+  <div class="fig">
+  <svg viewBox="0 0 740 320" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial" font-size="9.5">
+    <defs><marker id="d1" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#64748b"/></marker></defs>
+    <style>.pr{fill:#eff6ff;stroke:#2563eb;stroke-width:1.4}.prt{fill:#1e3a8a;font-weight:700;text-anchor:middle}.ds{fill:#fef3c7;stroke:#d97706;stroke-width:1.2}.dst{fill:#92400e;font-weight:600}.fl{stroke:#64748b;stroke-width:1.2;fill:none;marker-end:url(#d1)}.flt{fill:#475569;font-size:8px}</style>
+    <!-- open-ended data stores (Gane-Sarson) -->
+    <rect class="ds" x="20" y="30" width="140" height="30"/><text class="dst" x="30" y="50">D1  OLTP Source</text>
+    <rect class="ds" x="300" y="270" width="150" height="30"/><text class="dst" x="310" y="290">D2  Staging (memory)</text>
+    <rect class="ds" x="560" y="30" width="160" height="30"/><text class="dst" x="570" y="50">D3  Warehouse (star)</text>
+    <!-- processes (rounded) -->
+    <rect class="pr" x="40" y="120" width="120" height="56" rx="14"/><text class="prt" x="100" y="144">1.0 Extract</text><text class="flt" x="100" y="160" text-anchor="middle">read source rows</text>
+    <rect class="pr" x="230" y="120" width="140" height="56" rx="14"/><text class="prt" x="300" y="142">2.0 Transform</text><text class="flt" x="300" y="156" text-anchor="middle">keys · hierarchy</text><text class="flt" x="300" y="167" text-anchor="middle">· measures</text>
+    <rect class="pr" x="440" y="120" width="120" height="56" rx="14"/><text class="prt" x="500" y="144">3.0 Load</text><text class="flt" x="500" y="160" text-anchor="middle">insert dims + fact</text>
+    <rect class="pr" x="600" y="120" width="120" height="56" rx="14"/><text class="prt" x="660" y="144">4.0 Analyze</text><text class="flt" x="660" y="160" text-anchor="middle">OLAP queries</text>
+    <!-- flows -->
+    <line class="fl" x1="90" y1="60" x2="100" y2="120"/><text class="flt" x="60" y="95">extract</text>
+    <line class="fl" x1="160" y1="148" x2="230" y2="148"/>
+    <line class="fl" x1="370" y1="148" x2="440" y2="148"/>
+    <line class="fl" x1="560" y1="148" x2="600" y2="148"/>
+    <line class="fl" x1="300" y1="176" x2="300" y2="270"/><text class="flt" x="305" y="230">cache</text>
+    <line class="fl" x1="500" y1="120" x2="610" y2="60"/><text class="flt" x="540" y="92">write star</text>
+    <line class="fl" x1="640" y1="120" x2="630" y2="60"/><text class="flt" x="648" y="95">read</text>
+  </svg>
+  <div class="figcap">Figure 10.2 — Level‑1 DFD: the four‑stage ETL/analysis pipeline with data stores (Gane‑Sarson notation)</div>
+  </div>
+
+  <h3>10.3 ETL Transformation Rules</h3>
+  <table>
+    <thead><tr><th>Stage</th><th>Rule applied</th></tr></thead>
+    <tbody>
+      <tr><td>Extract</td><td>Read non‑cancelled orders + items, POS sales + items, products (with category &amp; brand), customers, branches.</td></tr>
+      <tr><td>Transform — keys</td><td>Generate auto‑increment <b>surrogate keys</b> for each dimension; map source IDs → surrogate keys.</td></tr>
+      <tr><td>Transform — date</td><td>Derive <code>date_key</code> (yyyymmdd) and calendar attributes from each transaction timestamp.</td></tr>
+      <tr><td>Transform — hierarchy</td><td>Flatten <code>category → parent_category</code> into <code>dim_product</code> (snowflake → star).</td></tr>
+      <tr><td>Transform — measures</td><td>Compute <code>cost_amount = unit_cost × qty</code>, <code>profit = gross − cost</code>.</td></tr>
+      <tr><td>Transform — conform</td><td>Unify ONLINE and POS sale lines into one fact grain via <code>dim_channel</code>.</td></tr>
+      <tr><td>Load</td><td>Bulk‑insert dimensions first (referential order), then fact rows.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section class="page pagebreak"><h2><span class="num">11</span> Schema DDL — Full Implementation</h2>
+<p>The complete <code>CREATE TABLE</code> statements that define the warehouse star schema, including primary keys, foreign‑key references, and performance indexes.</p>
+<p class="muted" style="font-size:9pt"><code>warehouse/star_schema.sql</code></p>
+<pre><code>-- ============================================================
+--  RETAIL SALES DATA WAREHOUSE  —  Star Schema (DDL)
+--  ADBMS Project · Dimensional model (Kimball methodology)
+--  Grain of the fact table: ONE ROW PER PRODUCT PER SALES TRANSACTION LINE
+-- ============================================================
+
+-- ---------- DIMENSION: DATE ----------
+CREATE TABLE IF NOT EXISTS dim_date (
+  date_key       INTEGER PRIMARY KEY,   -- yyyymmdd surrogate
+  full_date      TEXT    NOT NULL,
+  day            INTEGER NOT NULL,
+  month          INTEGER NOT NULL,
+  month_name     TEXT    NOT NULL,
+  quarter        INTEGER NOT NULL,
+  year           INTEGER NOT NULL,
+  day_of_week    TEXT    NOT NULL,
+  is_weekend     INTEGER NOT NULL DEFAULT 0
+);
+
+-- ---------- DIMENSION: PRODUCT (with category hierarchy — snowflake-ready) ----------
+CREATE TABLE IF NOT EXISTS dim_product (
+  product_key    INTEGER PRIMARY KEY AUTOINCREMENT,
+  product_id     TEXT    NOT NULL,      -- natural/business key (operational id)
+  sku            TEXT    NOT NULL,
+  product_name   TEXT    NOT NULL,
+  brand          TEXT,
+  category       TEXT,
+  parent_category TEXT,
+  unit_cost      INTEGER NOT NULL,      -- paisa
+  unit_price     INTEGER NOT NULL       -- paisa
+);
+
+-- ---------- DIMENSION: CUSTOMER ----------
+CREATE TABLE IF NOT EXISTS dim_customer (
+  customer_key     INTEGER PRIMARY KEY AUTOINCREMENT,
+  customer_id      TEXT,
+  customer_name    TEXT    NOT NULL,
+  city             TEXT,
+  segment          TEXT,
+  membership_level TEXT
+);
+
+-- ---------- DIMENSION: BRANCH (location) ----------
+CREATE TABLE IF NOT EXISTS dim_branch (
+  branch_key   INTEGER PRIMARY KEY AUTOINCREMENT,
+  branch_id    TEXT,
+  branch_name  TEXT NOT NULL,
+  city         TEXT
+);
+
+-- ---------- DIMENSION: CHANNEL &amp; PAYMENT (degenerate-ish junk dimension) ----------
+CREATE TABLE IF NOT EXISTS dim_channel (
+  channel_key    INTEGER PRIMARY KEY AUTOINCREMENT,
+  channel        TEXT NOT NULL,         -- ONLINE / POS
+  payment_method TEXT NOT NULL          -- CASH/EASYPAISA/JAZZCASH/COD/BANK
+);
+
+-- ---------- FACT: SALES (transaction-grain, additive measures) ----------
+CREATE TABLE IF NOT EXISTS fact_sales (
+  sales_key      INTEGER PRIMARY KEY AUTOINCREMENT,
+  date_key       INTEGER NOT NULL REFERENCES dim_date(date_key),
+  product_key    INTEGER NOT NULL REFERENCES dim_product(product_key),
+  customer_key   INTEGER REFERENCES dim_customer(customer_key),
+  branch_key     INTEGER REFERENCES dim_branch(branch_key),
+  channel_key    INTEGER NOT NULL REFERENCES dim_channel(channel_key),
+  txn_no         TEXT,                  -- degenerate dimension (order/receipt no.)
+  quantity       INTEGER NOT NULL,      -- additive measure
+  unit_price     INTEGER NOT NULL,
+  gross_amount   INTEGER NOT NULL,      -- quantity * unit_price (paisa)
+  cost_amount    INTEGER NOT NULL,      -- quantity * unit_cost  (paisa)
+  profit_amount  INTEGER NOT NULL       -- gross - cost          (paisa)
+);
+
+-- Indexes on foreign keys for star-join performance
+CREATE INDEX IF NOT EXISTS ix_fact_date     ON fact_sales(date_key);
+CREATE INDEX IF NOT EXISTS ix_fact_product  ON fact_sales(product_key);
+CREATE INDEX IF NOT EXISTS ix_fact_customer ON fact_sales(customer_key);
+CREATE INDEX IF NOT EXISTS ix_fact_branch   ON fact_sales(branch_key);
+CREATE INDEX IF NOT EXISTS ix_fact_channel  ON fact_sales(channel_key);
+</code></pre>
+</section>
+<section class="page pagebreak"><h2><span class="num">12</span> ETL Pipeline — Implemented Code</h2>
+<p>The ETL program extracts from the operational database via Prisma, transforms the records (surrogate keys, hierarchy flattening, measure computation), and loads the star schema. Excerpt of the core logic:</p>
+<p class="muted" style="font-size:9pt"><code>warehouse/etl.cjs</code></p>
+<pre><code>/* ============================================================
+   ETL — Extract from operational DB (Prisma/SQLite), Transform,
+   Load into the Retail Sales Data Warehouse star schema.
+   Produces warehouse/warehouse.db and prints OLAP query results.
+   ============================================================ */
+const { PrismaClient } = require(&quot;@prisma/client&quot;);
+const Database = require(&quot;better-sqlite3&quot;);
+const fs = require(&quot;fs&quot;);
+const path = require(&quot;path&quot;);
+
+function dateKey(d) {
+  const y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
+  return y * 10000 + m * 100 + day;
+}
+const MONTHS = [&quot;Jan&quot;,&quot;Feb&quot;,&quot;Mar&quot;,&quot;Apr&quot;,&quot;May&quot;,&quot;Jun&quot;,&quot;Jul&quot;,&quot;Aug&quot;,&quot;Sep&quot;,&quot;Oct&quot;,&quot;Nov&quot;,&quot;Dec&quot;];
+const DOW = [&quot;Sunday&quot;,&quot;Monday&quot;,&quot;Tuesday&quot;,&quot;Wednesday&quot;,&quot;Thursday&quot;,&quot;Friday&quot;,&quot;Saturday&quot;];
+
+(async () =&gt; {
+  const prisma = new PrismaClient();
+  const db = new Database(path.join(__dirname, &quot;warehouse.db&quot;));
+  db.exec(fs.readFileSync(path.join(__dirname, &quot;star_schema.sql&quot;), &quot;utf8&quot;));
+  // wipe
+  for (const t of [&quot;fact_sales&quot;,&quot;dim_date&quot;,&quot;dim_product&quot;,&quot;dim_customer&quot;,&quot;dim_branch&quot;,&quot;dim_channel&quot;]) db.exec(`DELETE FROM ${t};`);
+
+  // ---- Load dim_branch ----
+  const branches = await prisma.branch.findMany();
+  const branchKey = {};
+  const insBranch = db.prepare(&quot;INSERT INTO dim_branch(branch_id,branch_name,city) VALUES(?,?,?)&quot;);
+  for (const b of branches) { const r = insBranch.run(b.id, b.name, b.address || &quot;&quot;); branchKey[b.id] = r.lastInsertRowid; }
+
+  // ---- Load dim_product (with category hierarchy) ----
+  const products = await prisma.product.findMany({ include: { category: { include: { parent: true } }, brand: true } });
+  const productKey = {};
+  const insProd = db.prepare(&quot;INSERT INTO dim_product(product_id,sku,product_name,brand,category,parent_category,unit_cost,unit_price) VALUES(?,?,?,?,?,?,?,?)&quot;);
+  for (const p of products) {
+    const r = insProd.run(p.id, p.sku, p.name, p.brand?.name || null, p.category?.name || null, p.category?.parent?.name || p.category?.name || null, p.costPrice, p.sellingPrice);
+    productKey[p.id] = r.lastInsertRowid;
+  }
+
+  // ---- Load dim_customer ----
+  const customers = await prisma.customer.findMany();
+  const custKey = {};
+  const insCust = db.prepare(&quot;INSERT INTO dim_customer(customer_id,customer_name,city,segment,membership_level) VALUES(?,?,?,?,?)&quot;);
+  for (const c of customers) { const r = insCust.run(c.id, c.name, c.city, c.segment, c.membershipLevel); custKey[c.id] = r.lastInsertRowid; }
+
+  // ---- dim_channel (build on demand) ----
+  const chanKey = {};
+  const insChan = db.prepare(&quot;INSERT INTO dim_channel(channel,payment_method) VALUES(?,?)&quot;);
+  function getChannel(channel, pay) {
+    const k = channel + &quot;|&quot; + (pay || &quot;NA&quot;);
+    if (!chanKey[k]) chanKey[k] = insChan.run(channel, pay || &quot;NA&quot;).lastInsertRowid;
+    return chanKey[k];
+  }
+
+  // ---- dim_date (build on demand) ----
+  const dateSeen = new Set();
+  const insDate = db.prepare(&quot;INSERT OR IGNORE INTO dim_date(date_key,full_date,day,month,month_name,quarter,year,day_of_week,is_weekend) VALUES(?,?,?,?,?,?,?,?,?)&quot;);
+  function getDate(d) {
+    const k = dateKey(d);
+    if (!dateSeen.has(k)) {
+      insDate.run(k, d.toISOString().slice(0,10), d.getDate(), d.getMonth()+1, MONTHS[d.getMonth()], Math.floor(d.getMonth()/3)+1, d.getFullYear(), DOW[d.getDay()], (d.getDay()===0||d.getDay()===6)?1:0);
+      dateSeen.add(k);
+    }
+    return k;
+  }
+
+  // ---- Load fact_sales from ONLINE orders ----
+  const costById = Object.fromEntries(products.map(p =&gt; [p.id, p.costPrice]));
+  const insFact = db.prepare(`INSERT INTO fact_sales(date_key,product_key,customer_key,branch_key,channel_key,txn_no,quantity,unit_price,gross_amount,cost_amount,profit_amount) VALUES(?,?,?,?,?,?,?,?,?,?,?)`);
+  let lines = 0;
+
+  const orders = await prisma.order.findMany({ where: { status: { not: &quot;CANCELLED&quot; } }, include: { items: true } });
+  for (const o of orders) {
+    const dk = getDate(o.createdAt);
+    const ck = getChannel(&quot;ONLINE&quot;, o.paymentMethod);
+    for (const it of o.items) {
+      const cost = (costById[it.productId] || 0) * it.quantity;
+      const gross = it.total;
+      insFact.run(dk, productKey[it.productId], o.customerId ? custKey[o.customerId] : null, o.branchId ? branchKey[o.branchId] : null, ck, o.orderNumber, it.quantity, it.unitPrice, gross, cost, gross - cost);
+      lines++;
+    }
+  }
+  // ---- Load fact_sales from POS sales ----
+  const pos = await prisma.pOSSale.findMany({ include: { items: true } });
+  for (const s of pos) {
+    const dk = getDate(s.createdAt);
+    const ck = getChannel(&quot;POS&quot;, s.paymentMethod);
+    for (const it of s.items) {
+      const cost = (costById[it.productId] || 0) * it.quantity;
+      const gross = it.total;
+      insFact.run(dk, productKey[it.productId], s.customerId ? custKey[s.customerId] : null, s.branchId ? branchKey[s.branchId] : null, ck, s.receiptNumber, it.quantity, it.unitPrice, gross, cost, gross - cost);
+      lines++;
+    }
+  }
+
+  console.log(`ETL LOADED: ${lines} fact rows | dims: date=${dateSeen.size} product=${products.length} customer=${customers.length} branch=${branches.length} channel=${Object.keys(chanKey).length}`);
+
+  /* … OLAP analytical queries follow (see Section 13) … */
+})();</code></pre>
+</section>
+<!-- ===================== 13. OLAP QUERIES ===================== -->
+<section class="page pagebreak">
+  <h2><span class="num">13</span> OLAP Operations &amp; Analytical Queries</h2>
+  <p>Each query below was executed against the loaded warehouse (<b>167 fact rows</b>). Results are real. Together they demonstrate every core OLAP operation.</p>
+
+  <h3>13.1 Roll‑Up — Revenue &amp; Profit by Category <span class="tag b">ROLL‑UP</span></h3>
+  <pre><code><span class="kw">SELECT</span> p.parent_category <span class="kw">AS</span> category,
+       <span class="fn">SUM</span>(f.quantity)      <span class="kw">AS</span> units,
+       <span class="fn">SUM</span>(f.gross_amount)/<span class="num">100</span>  <span class="kw">AS</span> revenue_rs,
+       <span class="fn">SUM</span>(f.profit_amount)/<span class="num">100</span> <span class="kw">AS</span> profit_rs
+<span class="kw">FROM</span> <span class="tbl">fact_sales</span> f
+<span class="kw">JOIN</span> <span class="tbl">dim_product</span> p <span class="kw">ON</span> p.product_key = f.product_key
+<span class="kw">GROUP BY</span> p.parent_category
+<span class="kw">ORDER BY</span> revenue_rs <span class="kw">DESC</span>;</code></pre>
+  <table>
+    <thead><tr><th>Category</th><th class="num-col">Units</th><th class="num-col">Revenue (Rs)</th><th class="num-col">Profit (Rs)</th></tr></thead>
+    <tbody>
+      <tr><td>Electronics</td><td class="num-col">128</td><td class="num-col">17,129,933</td><td class="num-col">3,686,933</td></tr>
+      <tr><td>Fashion</td><td class="num-col">78</td><td class="num-col">1,170,422</td><td class="num-col">435,022</td></tr>
+      <tr><td>Home &amp; Living</td><td class="num-col">36</td><td class="num-col">135,964</td><td class="num-col">71,964</td></tr>
+      <tr><td>Groceries</td><td class="num-col">46</td><td class="num-col">71,754</td><td class="num-col">36,954</td></tr>
+    </tbody>
+  </table>
+
+  <h3>13.2 Time‑Series Roll‑Up — Sales by Month <span class="tag b">ROLL‑UP (time)</span></h3>
+  <pre><code><span class="kw">SELECT</span> d.year, d.month_name <span class="kw">AS</span> month,
+       <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> f.txn_no) <span class="kw">AS</span> transactions,
+       <span class="fn">SUM</span>(f.gross_amount)/<span class="num">100</span>  <span class="kw">AS</span> revenue_rs
+<span class="kw">FROM</span> <span class="tbl">fact_sales</span> f
+<span class="kw">JOIN</span> <span class="tbl">dim_date</span> d <span class="kw">ON</span> d.date_key = f.date_key
+<span class="kw">GROUP BY</span> d.year, d.month <span class="kw">ORDER BY</span> d.year, d.month;</code></pre>
+  <table>
+    <thead><tr><th>Year</th><th>Month</th><th class="num-col">Transactions</th><th class="num-col">Revenue (Rs)</th></tr></thead>
+    <tbody>
+      <tr><td>2026</td><td>May</td><td class="num-col">18</td><td class="num-col">5,804,823</td></tr>
+      <tr><td>2026</td><td>June</td><td class="num-col">52</td><td class="num-col">15,727,250</td></tr>
+    </tbody>
+  </table>
+
+  <h3>13.3 Slice &amp; Dice — Channel × Branch Matrix <span class="tag a">SLICE &amp; DICE</span></h3>
+  <pre><code><span class="kw">SELECT</span> b.branch_name <span class="kw">AS</span> branch, c.channel,
+       <span class="fn">SUM</span>(f.gross_amount)/<span class="num">100</span> <span class="kw">AS</span> revenue_rs
+<span class="kw">FROM</span> <span class="tbl">fact_sales</span> f
+<span class="kw">JOIN</span> <span class="tbl">dim_channel</span> c <span class="kw">ON</span> c.channel_key = f.channel_key
+<span class="kw">LEFT JOIN</span> <span class="tbl">dim_branch</span> b <span class="kw">ON</span> b.branch_key = f.branch_key
+<span class="kw">GROUP BY</span> b.branch_name, c.channel <span class="kw">ORDER BY</span> revenue_rs <span class="kw">DESC</span>;</code></pre>
+  <table>
+    <thead><tr><th>Branch</th><th>Channel</th><th class="num-col">Revenue (Rs)</th></tr></thead>
+    <tbody>
+      <tr><td>Main Store — Lahore</td><td>ONLINE</td><td class="num-col">15,250,330</td></tr>
+      <tr><td>Main Store — Lahore</td><td>POS</td><td class="num-col">6,281,743</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="page pagebreak">
+  <h3>13.4 Drill‑Down — Top Products by Profit <span class="tag g">DRILL‑DOWN</span></h3>
+  <pre><code><span class="kw">SELECT</span> p.product_name <span class="kw">AS</span> product,
+       <span class="fn">SUM</span>(f.quantity)       <span class="kw">AS</span> units,
+       <span class="fn">SUM</span>(f.profit_amount)/<span class="num">100</span> <span class="kw">AS</span> profit_rs
+<span class="kw">FROM</span> <span class="tbl">fact_sales</span> f
+<span class="kw">JOIN</span> <span class="tbl">dim_product</span> p <span class="kw">ON</span> p.product_key = f.product_key
+<span class="kw">GROUP BY</span> p.product_key <span class="kw">ORDER BY</span> profit_rs <span class="kw">DESC</span> <span class="kw">LIMIT</span> <span class="num">5</span>;</code></pre>
+  <table>
+    <thead><tr><th>Product</th><th class="num-col">Units</th><th class="num-col">Profit (Rs)</th></tr></thead>
+    <tbody>
+      <tr><td>iPhone 15 Pro</td><td class="num-col">17</td><td class="num-col">1,173,000</td></tr>
+      <tr><td>MacBook Air M3</td><td class="num-col">11</td><td class="num-col">869,000</td></tr>
+      <tr><td>Samsung Galaxy S24</td><td class="num-col">12</td><td class="num-col">828,000</td></tr>
+      <tr><td>Samsung 55" 4K TV</td><td class="num-col">16</td><td class="num-col">704,000</td></tr>
+      <tr><td>Nike Air Max 270</td><td class="num-col">28</td><td class="num-col">279,972</td></tr>
+    </tbody>
+  </table>
+
+  <h3>13.5 Dimensional Grouping — Customer Segment Performance <span class="tag v">GROUP</span></h3>
+  <pre><code><span class="kw">SELECT</span> <span class="fn">COALESCE</span>(cu.segment,<span class="str">'GUEST'</span>) <span class="kw">AS</span> segment,
+       <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> f.txn_no) <span class="kw">AS</span> orders,
+       <span class="fn">SUM</span>(f.gross_amount)/<span class="num">100</span>  <span class="kw">AS</span> revenue_rs
+<span class="kw">FROM</span> <span class="tbl">fact_sales</span> f
+<span class="kw">LEFT JOIN</span> <span class="tbl">dim_customer</span> cu <span class="kw">ON</span> cu.customer_key = f.customer_key
+<span class="kw">GROUP BY</span> cu.segment <span class="kw">ORDER BY</span> revenue_rs <span class="kw">DESC</span>;</code></pre>
+  <table>
+    <thead><tr><th>Segment</th><th class="num-col">Orders</th><th class="num-col">Revenue (Rs)</th></tr></thead>
+    <tbody>
+      <tr><td>REGULAR</td><td class="num-col">17</td><td class="num-col">7,636,939</td></tr>
+      <tr><td>NEW</td><td class="num-col">16</td><td class="num-col">4,201,136</td></tr>
+      <tr><td>VIP</td><td class="num-col">20</td><td class="num-col">4,065,128</td></tr>
+      <tr><td>WHOLESALE</td><td class="num-col">4</td><td class="num-col">3,224,996</td></tr>
+      <tr><td>GUEST</td><td class="num-col">13</td><td class="num-col">2,403,874</td></tr>
+    </tbody>
+  </table>
+
+  <h3>13.6 Grand Totals (warehouse fact summary)</h3>
+  <div class="grid3">
+    <div class="kpi"><div class="v">304</div><div class="l">Total Units Sold</div></div>
+    <div class="kpi"><div class="v">Rs 21.5M</div><div class="l">Total Revenue</div></div>
+    <div class="kpi"><div class="v">Rs 4.9M</div><div class="l">Total Profit</div></div>
+  </div>
+  <div class="callout green"><b>Insight derived from the warehouse:</b> Electronics generates <b>~80% of revenue</b> and the largest absolute profit, while Fashion moves high unit volume at thinner margins. Online outsells POS roughly 2.4 : 1. June sales nearly tripled May's — actionable intelligence that would be slow and painful to extract from the normalized OLTP database.</div>
+</section>
+
+<!-- ===================== 14. SNAPSHOTS ===================== -->
+<section class="page pagebreak">
+  <h2><span class="num">14</span> Relation Snapshots &amp; Data Samples</h2>
+  <p>Actual rows from the populated warehouse tables, demonstrating the loaded dimensions and fact. Monetary values are stored in <b>paisa</b> (integer minor units).</p>
+
+  <h3>14.1 DIM_DATE (sample)</h3>
+  <table><thead><tr><th>date_key</th><th>full_date</th><th>month</th><th>quarter</th><th>year</th><th>day_of_week</th><th>weekend?</th></tr></thead><tbody>
+    <tr><td>20260501</td><td>2026‑05‑01</td><td>May</td><td>2</td><td>2026</td><td>Friday</td><td>No</td></tr>
+    <tr><td>20260502</td><td>2026‑05‑02</td><td>May</td><td>2</td><td>2026</td><td>Saturday</td><td>Yes</td></tr>
+    <tr><td>20260504</td><td>2026‑05‑04</td><td>May</td><td>2</td><td>2026</td><td>Monday</td><td>No</td></tr>
+    <tr><td>20260505</td><td>2026‑05‑05</td><td>May</td><td>2</td><td>2026</td><td>Tuesday</td><td>No</td></tr>
+  </tbody></table>
+
+  <h3>14.2 DIM_PRODUCT (sample — note flattened hierarchy)</h3>
+  <table><thead><tr><th>key</th><th>sku</th><th>product_name</th><th>category</th><th>parent_category</th><th class="num-col">unit_price (Rs)</th></tr></thead><tbody>
+    <tr><td>1</td><td>SKU‑0001</td><td>iPhone 15 Pro</td><td>Mobiles</td><td>Electronics</td><td class="num-col">349,000</td></tr>
+    <tr><td>2</td><td>SKU‑0002</td><td>Samsung Galaxy S24</td><td>Mobiles</td><td>Electronics</td><td class="num-col">289,000</td></tr>
+    <tr><td>3</td><td>SKU‑0003</td><td>MacBook Air M3</td><td>Laptops</td><td>Electronics</td><td class="num-col">429,000</td></tr>
+    <tr><td>4</td><td>SKU‑0004</td><td>Sony WH‑1000XM5</td><td>Audio</td><td>Electronics</td><td class="num-col">99,000</td></tr>
+  </tbody></table>
+
+  <h3>14.3 DIM_CUSTOMER (sample)</h3>
+  <table><thead><tr><th>key</th><th>customer_name</th><th>city</th><th>segment</th><th>membership_level</th></tr></thead><tbody>
+    <tr><td>1</td><td>Demo Customer</td><td>Lahore</td><td>VIP</td><td>GOLD</td></tr>
+    <tr><td>2</td><td>Noor Qureshi</td><td>Rawalpindi</td><td>VIP</td><td>BRONZE</td></tr>
+    <tr><td>3</td><td>Saad Malik</td><td>Lahore</td><td>REGULAR</td><td>GOLD</td></tr>
+    <tr><td>4</td><td>Ahmed Qureshi</td><td>Faisalabad</td><td>NEW</td><td>PLATINUM</td></tr>
+  </tbody></table>
+
+  <h3>14.4 DIM_CHANNEL (junk dimension — channel × payment)</h3>
+  <table><thead><tr><th>key</th><th>channel</th><th>payment_method</th></tr></thead><tbody>
+    <tr><td>1</td><td>ONLINE</td><td>COD</td></tr>
+    <tr><td>2</td><td>ONLINE</td><td>JAZZCASH</td></tr>
+    <tr><td>3</td><td>ONLINE</td><td>EASYPAISA</td></tr>
+    <tr><td>4</td><td>ONLINE</td><td>BANK</td></tr>
+    <tr><td>6</td><td>POS</td><td>JAZZCASH</td></tr>
+  </tbody></table>
+
+  <h3>14.5 FACT_SALES (sample — surrogate keys + measures)</h3>
+  <table><thead><tr><th>sales_key</th><th>date_key</th><th>prod_key</th><th>cust_key</th><th>chan_key</th><th class="num-col">qty</th><th class="num-col">gross (Rs)</th><th class="num-col">profit (Rs)</th></tr></thead><tbody>
+    <tr><td>1</td><td>20260624</td><td>4</td><td>14</td><td>1</td><td class="num-col">1</td><td class="num-col">99,000</td><td class="num-col">21,000</td></tr>
+    <tr><td>2</td><td>20260624</td><td>11</td><td>14</td><td>1</td><td class="num-col">3</td><td class="num-col">8,997</td><td class="num-col">4,497</td></tr>
+    <tr><td>3</td><td>20260624</td><td>7</td><td>14</td><td>1</td><td class="num-col">3</td><td class="num-col">98,997</td><td class="num-col">32,997</td></tr>
+    <tr><td>4</td><td>20260625</td><td>13</td><td>25</td><td>1</td><td class="num-col">3</td><td class="num-col">14,997</td><td class="num-col">7,497</td></tr>
+    <tr><td>5</td><td>20260625</td><td>6</td><td>25</td><td>1</td><td class="num-col">3</td><td class="num-col">83,997</td><td class="num-col">29,997</td></tr>
+  </tbody></table>
+  <div class="callout"><b>Star‑join in action:</b> fact row #1 links <code>date_key 20260624</code> (24 Jun), <code>product_key 4</code> (Sony WH‑1000XM5), <code>customer_key 14</code>, and <code>channel_key 1</code> (ONLINE/COD) — a single fact row that joins to four descriptive dimensions.</div>
+</section>
+
+<!-- ===================== 15. NORMALIZATION ===================== -->
+<section class="page pagebreak">
+  <h2><span class="num">15</span> Normalization &amp; Design Justification</h2>
+  <h3>15.1 OLTP — Normalized to 3NF</h3>
+  <p>The source database is normalized to <b>Third Normal Form</b> to eliminate redundancy and update anomalies:</p>
+  <ul>
+    <li><b>1NF:</b> all attributes atomic; line items separated from orders (OrderItem).</li>
+    <li><b>2NF:</b> no partial dependencies; line‑item attributes depend on the full line key.</li>
+    <li><b>3NF:</b> no transitive dependencies; category/brand factored into their own tables, referenced by FK.</li>
+  </ul>
+  <h3>15.2 Warehouse — Deliberate Denormalization</h3>
+  <p>The warehouse intentionally <b>denormalizes</b> for analytical performance — a recognised and correct trade‑off in dimensional modeling:</p>
+  <table>
+    <thead><tr><th>Decision</th><th>Normal‑form impact</th><th>Justification</th></tr></thead>
+    <tbody>
+      <tr><td>Category hierarchy stored in dim_product</td><td>Violates 3NF (transitive)</td><td>Eliminates an extra join on every category roll‑up</td></tr>
+      <tr><td>Pre‑computed cost &amp; profit measures</td><td>Derived/redundant data</td><td>Avoids recomputation in every analytical query</td></tr>
+      <tr><td>Channel + payment in one junk dimension</td><td>Combines attributes</td><td>Reduces fact FK count; small, stable dimension</td></tr>
+      <tr><td>Surrogate integer keys</td><td>Adds synthetic keys</td><td>Faster joins; decouples warehouse from source IDs</td></tr>
+    </tbody>
+  </table>
+  <div class="callout gold"><b>Principle:</b> OLTP optimizes for <i>write integrity</i> (normalize); OLAP optimizes for <i>read speed</i> (denormalize). Using the right model for each workload is the central lesson of this project.</div>
+</section>
+
+<!-- ===================== 16. OPTIMIZATION ===================== -->
+<section class="page pagebreak">
+  <h2><span class="num">16</span> Indexing, Optimization &amp; Performance</h2>
+  <h3>16.1 Index Strategy</h3>
+  <p>Every foreign key in the fact table is indexed to accelerate the star‑join — the dominant access pattern in OLAP:</p>
+  <pre><code><span class="kw">CREATE INDEX</span> ix_fact_date     <span class="kw">ON</span> <span class="tbl">fact_sales</span>(date_key);
+<span class="kw">CREATE INDEX</span> ix_fact_product  <span class="kw">ON</span> <span class="tbl">fact_sales</span>(product_key);
+<span class="kw">CREATE INDEX</span> ix_fact_customer <span class="kw">ON</span> <span class="tbl">fact_sales</span>(customer_key);
+<span class="kw">CREATE INDEX</span> ix_fact_branch   <span class="kw">ON</span> <span class="tbl">fact_sales</span>(branch_key);
+<span class="kw">CREATE INDEX</span> ix_fact_channel  <span class="kw">ON</span> <span class="tbl">fact_sales</span>(channel_key);</code></pre>
+  <h3>16.2 Optimization Techniques Applied</h3>
+  <table>
+    <thead><tr><th>Technique</th><th>Benefit</th></tr></thead>
+    <tbody>
+      <tr><td>Integer surrogate keys</td><td>Smaller, faster joins than string natural keys</td></tr>
+      <tr><td>FK indexes on fact table</td><td>Efficient dimension look‑ups during star‑joins</td></tr>
+      <tr><td>Pre‑aggregated measures</td><td>No per‑query cost/profit recomputation</td></tr>
+      <tr><td>Compact integer money (paisa)</td><td>Exact arithmetic, no float overhead</td></tr>
+      <tr><td>Bulk inserts in dependency order</td><td>Fast, referentially valid load</td></tr>
+      <tr><td>Snowflake‑ready design</td><td>Can split large dimensions later without redesign</td></tr>
+    </tbody>
+  </table>
+  <h3>16.3 Future Performance Enhancements</h3>
+  <ul>
+    <li><b>Materialized summary tables</b> (e.g. monthly category aggregates) for instant dashboards.</li>
+    <li><b>Bitmap indexes</b> on low‑cardinality dimensions (channel, segment) on engines that support them.</li>
+    <li><b>Incremental ETL</b> (change‑data‑capture) to load only new transactions.</li>
+    <li><b>Partitioning</b> the fact table by date for very large volumes.</li>
+  </ul>
+</section>
+
+<!-- ===================== 17. TESTING ===================== -->
+<section class="page pagebreak">
+  <h2><span class="num">17</span> Testing, Validation &amp; Results</h2>
+  <h3>17.1 ETL Validation</h3>
+  <table>
+    <thead><tr><th>Test</th><th>Method</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Fact row count</td><td>Compare loaded rows vs. source line items (113 order + 54 POS)</td><td><span class="tag g">167 rows ✓</span></td></tr>
+      <tr><td>Dimension load</td><td>Verify all dims populated</td><td><span class="tag g">date 43 · product 20 · customer 25 · branch 2 · channel 8 ✓</span></td></tr>
+      <tr><td>Referential integrity</td><td>Every fact FK resolves to a dimension PK</td><td><span class="tag g">No orphans ✓</span></td></tr>
+      <tr><td>Measure correctness</td><td>profit = gross − cost for every row</td><td><span class="tag g">Verified ✓</span></td></tr>
+      <tr><td>Revenue reconciliation</td><td>Warehouse SUM(gross) vs. source totals</td><td><span class="tag g">Rs 21,532,073 ✓</span></td></tr>
+    </tbody>
+  </table>
+  <h3>17.2 OLAP Query Results Summary</h3>
+  <table>
+    <thead><tr><th>Operation</th><th>Query</th><th>Outcome</th></tr></thead>
+    <tbody>
+      <tr><td>Roll‑up</td><td>Revenue/profit by category</td><td>Electronics leads at Rs 17.1M</td></tr>
+      <tr><td>Time roll‑up</td><td>Sales by month</td><td>June 2.7× May</td></tr>
+      <tr><td>Slice &amp; dice</td><td>Channel × branch</td><td>Online : POS ≈ 2.4 : 1</td></tr>
+      <tr><td>Drill‑down</td><td>Top products by profit</td><td>iPhone 15 Pro Rs 1.17M</td></tr>
+      <tr><td>Grouping</td><td>Customer segments</td><td>REGULAR highest revenue</td></tr>
+    </tbody>
+  </table>
+  <div class="callout green"><b>Validation conclusion:</b> The warehouse loads correctly, preserves referential integrity, reconciles to the source, and answers all five target analytical questions efficiently via single star‑joins.</div>
+</section>
+
+<!-- ===================== 18. CONCLUSION ===================== -->
+<section class="page pagebreak">
+  <h2><span class="num">18</span> Conclusion &amp; Future Work</h2>
+  <p>This ADBMS project successfully designed and implemented a <b>Retail Sales Data Warehouse</b> that transforms a normalized operational retail database into an analytical, decision‑support system. By applying Kimball dimensional modeling, the project delivered a clean <b>star schema</b> (1 fact + 5 dimensions), a working <b>ETL pipeline</b>, and a full suite of <b>OLAP queries</b> that produce real business intelligence from live data.</p>
+  <h3>18.1 Key Achievements</h3>
+  <ul>
+    <li>Designed a star schema with a clearly declared transaction grain.</li>
+    <li>Built an ETL pipeline performing extract, surrogate‑key generation, hierarchy flattening, measure computation, and load.</li>
+    <li>Loaded 167 fact rows across 5 conformed dimensions from two sales channels.</li>
+    <li>Demonstrated every OLAP operation (roll‑up, drill‑down, slice, dice, grouping) with verified results.</li>
+    <li>Applied indexing and denormalization with sound design justification.</li>
+    <li>Validated the warehouse against the source system.</li>
+  </ul>
+  <h3>18.2 Learning Outcomes</h3>
+  <p>The project demonstrates mastery of core ADBMS concepts: the distinction between OLTP and OLAP, dimensional modeling, fact/dimension design, the ETL process, the data‑cube abstraction, normalization vs. controlled denormalization, and query optimization for analytical workloads.</p>
+  <h3>18.3 Future Work</h3>
+  <ul>
+    <li><b>Slowly Changing Dimensions (Type 2)</b> to track historical changes (e.g. a customer changing segment).</li>
+    <li><b>Fact constellation</b> — additional fact tables for inventory snapshots and finance, sharing conformed dimensions.</li>
+    <li><b>Incremental ETL</b> with change‑data‑capture and scheduling.</li>
+    <li><b>Materialized aggregate tables</b> and integration with BI tools (Power BI / Tableau).</li>
+    <li><b>Predictive analytics</b> — demand forecasting on the historical fact data.</li>
+  </ul>
+  <div class="center" style="margin-top:46px;color:#64748b">
+    <p style="font-weight:600;color:#1e3a8a">— End of Documentation —</p>
+    <p style="font-size:9pt">Retail Sales Data Warehouse · ADBMS Project · Version 1.0</p>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="OmniRetail">
+  <defs>
+    <linearGradient id="brand" x1="96" y1="80" x2="416" y2="432" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="48%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="bag" x1="196" y1="196" x2="316" y2="344" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A7F3D0"/>
+      <stop offset="55%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="plate" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b1526"/>
+      <stop offset="100%" stop-color="#050a14"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sheen" cx="0.30" cy="0.22" r="0.9">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="42%" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#02120c" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <!-- rounded app-icon plate -->
+  <rect width="512" height="512" rx="118" fill="url(#plate)"/>
+  <rect x="5" y="5" width="502" height="502" rx="115" fill="none" stroke="url(#brand)" stroke-opacity="0.30" stroke-width="3"/>
+  <circle cx="256" cy="256" r="190" fill="url(#glow)"/>
+
+  <!-- omni ring: the "O", an almost-complete loop with a tapered opening (omnichannel motion) -->
+  <g filter="url(#soft)">
+    <path d="M256 118
+             a138 138 0 1 1 -97.6 40.4"
+          fill="none" stroke="url(#brand)" stroke-width="34" stroke-linecap="round"/>
+    <!-- motion dot capping the loop -->
+    <circle cx="256" cy="118" r="17" fill="#6EE7B7"/>
+  </g>
+
+  <!-- shopping bag centered inside the ring -->
+  <g filter="url(#soft)">
+    <path d="M204 214
+             h104
+             a16 16 0 0 1 15.9 17.6
+             l-8.6 82
+             a22 22 0 0 1 -21.9 19.7
+             h-79.8
+             a22 22 0 0 1 -21.9 -19.7
+             l-8.6 -82
+             a16 16 0 0 1 15.9 -17.6 z"
+          fill="url(#bag)"/>
+    <!-- handle -->
+    <path d="M226 214
+             v-14
+             a30 30 0 0 1 60 0
+             v14"
+          fill="none" stroke="url(#bag)" stroke-width="15" stroke-linecap="round"/>
+    <!-- channel dots -->
+    <circle cx="236" cy="262" r="7.5" fill="#03140d"/>
+    <circle cx="276" cy="262" r="7.5" fill="#03140d"/>
+  </g>
+
+  <!-- top sheen -->
+  <rect width="512" height="512" rx="118" fill="url(#sheen)"/>
+</svg>
